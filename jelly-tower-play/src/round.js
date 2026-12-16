@@ -1,5 +1,7 @@
 /** Round-end and bomb rules that tests can run without a page. */
 
+import { JELLY_NAMES } from "./i18n.js";
+
 export function shouldStartCharge(body) {
   if (!body || !body.playerBomb || body.armed || body.falling) return false;
   const speed = Math.hypot(body.vx || 0, body.vy || 0);
@@ -112,5 +114,8 @@ export function hintVars(vars, commas) {
 export function tierDisplayName(model, tier, lang) {
   const row = model && model.tiers && model.tiers.find((t) => t.key === "tier" + tier);
   if (!row) return "";
-  return lang === "ko" ? row.name_ko || "" : row.name_en || "";
+  if (lang === "ko") return row.name_ko || "";
+  if (lang === "en") return row.name_en || "";
+  const names = JELLY_NAMES[lang];
+  return (names && names["tier" + tier]) || row.name_en || "";
 }

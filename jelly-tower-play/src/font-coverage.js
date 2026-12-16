@@ -1,7 +1,10 @@
-import { STR } from "./i18n.js";
+import { JELLY_NAMES, LANGS, STR } from "./i18n.js";
 
 /** Glyphs that show up only after a number is formatted, or as a hardcoded mark. */
 export const EXTRA = "0123456789,+x!%";
+
+const LATIN = ["en", "es", "pt-BR", "tr", "fr", "de"];
+const ROUNDED = ["ja", "ru"];
 
 export function isHangul(ch) {
   const c = ch.codePointAt(0);
@@ -21,25 +24,30 @@ export function charsIn(texts) {
   return [...set].sort();
 }
 
+function textsFor(id) {
+  const native = LANGS.find((row) => row.id === id);
+  const names = JELLY_NAMES[id] ? Object.values(JELLY_NAMES[id]) : [];
+  return [...Object.values(STR[id] || {}), ...names, native ? native.name : ""];
+}
+
 /**
  * Which shipped face draws which copy.
- * Do Hyeon: Korean body (hints, buttons, toasts).
- * Jua: Korean titles and coin figures, and every juice card in both languages
- * (the card stack is Jua, then Fredoka).
- * Fredoka: English body, titles, and coin figures. It has no Hangul, so Korean
- * copy is never assigned to it.
- * Both Korean faces also carry the English letters, so a new Latin character
- * in either table cannot fall through to a system font.
+ * Do Hyeon and Jua: Korean body, titles, and the Korean picker name.
+ * Fredoka: English and the Latin languages, including Turkish. ğ, ş and İ
+ * are not in the source font; the subsetter builds them from base + mark.
+ * M PLUS Rounded 1c: Japanese and Russian only, loaded when one of those is active.
  */
 export function coverage(extra = { ko: [], en: [] }) {
-  const ko = [...Object.values(STR.ko), ...(extra.ko || []), "English", "한국어", "x1"];
-  const en = [...Object.values(STR.en), ...(extra.en || []), "x1"];
-  const all = charsIn(ko.concat(en));
-  const fredoka = charsIn(en).filter((ch) => !isHangul(ch));
+  const ko = textsFor("ko").concat(extra.ko || [], "x1");
+  const fredoka = ["x1"].concat(extra.en || []);
+  for (const id of LATIN) fredoka.push(...textsFor(id));
+  const rounded = ["x1"];
+  for (const id of ROUNDED) rounded.push(...textsFor(id));
   return {
-    "Do Hyeon": all,
-    Jua: all,
-    Fredoka: fredoka,
+    "Do Hyeon": charsIn(ko),
+    Jua: charsIn(ko),
+    Fredoka: charsIn(fredoka).filter((ch) => !isHangul(ch)),
+    "M PLUS Rounded 1c": charsIn(rounded).filter((ch) => !isHangul(ch)),
   };
 }
 

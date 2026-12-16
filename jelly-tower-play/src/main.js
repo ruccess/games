@@ -3,13 +3,19 @@ import { createAds, gameOverMode } from "./ads.js";
 import { applyRadii, chooseTier, dangerState, pileNearDanger, roundCoinReward, stepDangerAssist } from "./rules.js";
 import { createSim, removeBody, stepSim } from "./physics.js";
 import { loadSave, rollDaily, writeSave } from "./save.js";
-import { continueCoinLabel, pickLang, t } from "./i18n.js";
+import { LANGS, bodyFamily, continueCoinLabel, faceFor, langName, pickLang, t, titleFamily } from "./i18n.js";
 import { createDebugOverlay } from "./debug.js";
+import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
+import { placeBoard } from "./layout.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
+const SHOT = shotFromSearch(location.search);
+function watchAdShown() {
+  return !!(ads && ads.rewardedOffers() && !(SHOT && SHOT.watchAd === false));
+}
 const JAR = BOARD.jar;
 const WALLS = { left: BOARD.left, right: BOARD.right, floor: BOARD.floor };
 const LINE = BOARD.dangerY;
@@ -74,6 +80,8 @@ const heard = [];
 let currentTier = 1;
 let nextTier = 1;
 let entryDone = false;
+let langOpen = false;
+let roundedFont = null;
 let firstRound = true;
 let hintMode = "off";
 let hintA = 0;
@@ -120,19 +128,32 @@ function happytime() {
 }
 
 function font(px) {
-  if (lang === "ko") return "400 " + px + 'px "Do Hyeon", Jua, sans-serif';
-  return "600 " + px + "px Fredoka, sans-serif";
+  const weight = lang === "ko" ? 400 : 600;
+  return weight + " " + px + "px " + bodyFamily(lang);
+}
+function titleFont(px) {
+  const weight = lang === "ko" ? 800 : 700;
+  return weight + " " + px + "px " + titleFamily(lang);
 }
 function faceFont(px, face) {
-  if (face === "card") return '800 ' + px + 'px "Jua","Fredoka","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+  if (face === "card") return titleFont(px);
   if (face === "jua") return "400 " + px + 'px Jua, "Do Hyeon", sans-serif';
   if (face === "dohyeon") return "400 " + px + 'px "Do Hyeon", Jua, sans-serif';
   if (face === "fredoka") return "600 " + px + "px Fredoka, sans-serif";
+  if (face === "rounded") return '700 ' + px + 'px "M PLUS Rounded 1c", Fredoka, sans-serif';
   return font(px);
 }
 function coinFont(px) {
-  if (lang === "ko") return "700 " + px + 'px Jua, "Do Hyeon", sans-serif';
-  return "700 " + px + "px Fredoka, sans-serif";
+  return titleFont(px);
+}
+function ensureRounded() {
+  if (roundedFont || typeof document === "undefined") return roundedFont;
+  const style = document.createElement("style");
+  style.id = "font-mplus";
+  style.textContent = '@font-face{font-family:"M PLUS Rounded 1c";src:url("fonts/MplusRounded1c-subset.woff2") format("woff2");font-weight:100 900;font-display:swap;}';
+  document.head.appendChild(style);
+  roundedFont = document.fonts && document.fonts.load('700 32px "M PLUS Rounded 1c"');
+  return roundedFont;
 }
 function commas(n) {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -430,6 +451,7 @@ function triggerOver() {
   });
   fx.gameOver([], finalScore, bestBefore, null, {
     lang,
+    labels: gameOverLabels(lang),
     mode: juiceMode,
     canContinue: mode !== "retry",
     art: true,
@@ -636,14 +658,111 @@ function onArmBomb() {
   if (held) held = null;
   fx.bombAim(bombAim.x, bombAim.y, BOMB_BLAST_RADIUS);
 }
+function gameOverLabels(id) {
+  return {
+    title: t(id, "gameOverTitle"),
+    best: t(id, "newBestBanner"),
+    score: t(id, "scoreWord"),
+    continue: t(id, "continueAd"),
+    retry: t(id, "retry"),
+    coin: t(id, "coinAd", { n: SHOP.adCoins }),
+  };
+}
+function syncLangFace() {
+  if (document.documentElement) document.documentElement.lang = lang;
+  if (lang === "ja" || lang === "ru" || langOpen) ensureRounded();
+  if (!fx) return;
+  fx.fontFamily = titleFamily(lang);
+  const hero = fx.cfg && fx.cfg.effects.gameover.hero.labels;
+  if (hero) {
+    for (const row of LANGS) hero[row.id] = gameOverLabels(row.id);
+  }
+  if (fx.pre) fx.pre.lb = prepLabels();
+  if (fx.go) {
+    fx.go.lang = lang;
+    fx.go.lb = gameOverLabels(lang);
+  }
+}
+function applyLang(next, manual) {
+  if (!LANGS.some((row) => row.id === next)) return;
+  lang = next;
+  if (manual) {
+    save.lang = lang;
+    save.langManual = true;
+    writeSave(save);
+  }
+  if (document.documentElement) document.documentElement.lang = lang;
+  syncLangFace();
+}
 function onLang() {
-  lang = lang === "ko" ? "en" : "ko";
-  save.lang = lang;
-  save.langManual = true;
-  writeSave(save);
-  if (fx && fx.pre) fx.pre.lb = prepLabels();
-  if (fx && fx.go) fx.go.lang = lang;
   audio.onEvent("button_press", { noDelay: true });
+  langOpen = !langOpen;
+  if (langOpen) ensureRounded();
+}
+function onPickLang(id) {
+  audio.onEvent("button_press", { noDelay: true });
+  langOpen = false;
+  applyLang(id, true);
+}
+function settleShotCard(go, finalScore) {
+  if (!go || !go.A) return;
+  const A = go.A;
+  go.started = true;
+  go.ready = true;
+  go.t = 2500;
+  go.score = finalScore;
+  go.scoreStr = commas(finalScore);
+  go.scorePulse = 1;
+  go.countDone = true;
+  A.card.s = 1;
+  A.card.a = 1;
+  go.panelA = 1;
+  if (A.rays) { A.rays.s = 1; A.rays.a = 1; }
+  if (A.crown) { A.crown.dy = 0; A.crown.sx = 1; A.crown.sy = 1; A.crown.a = 1; A.crown.landed = true; }
+  if (A.ribbon) { A.ribbon.sx = 1; A.ribbon.a = 1; A.ribbon.ta = 1; }
+  if (go.btn) for (const b of go.btn) { b.s = 1; b.a = 1; b.press = 1; }
+  if (go.badge) go.badge.s = 1;
+  if (go.hint) go.hint.a = 0;
+  fx.dim.a = screenDim;
+  if (fx.tw && fx.tw.list) fx.tw.list.length = 0;
+}
+function applyShot(plan) {
+  if (!plan) return;
+  if (plan.id === "newbest") {
+    save.best = plan.bestBefore;
+    writeSave(save);
+    startRound();
+    score = plan.score;
+    held = null;
+    triggerOver();
+    if (fx && fx.go) {
+      fx.go.rewarded = false;
+      settleShotCard(fx.go, plan.score);
+    }
+    if (overInfo) overInfo.showAd = false;
+    return;
+  }
+  if (plan.id === "aim") {
+    firstRound = false;
+    startRound();
+    held = null;
+    hintMode = "off";
+    hintA = 0;
+    if (save.bombs < 1) save.bombs = 1;
+    const radii = {};
+    for (let tier = 1; tier <= model.tiers.length; tier++) radii[tier] = model.tiers[tier - 1].radius;
+    const spots = aimBodies(radii, { left: WALLS.left, right: WALLS.right, floor: WALLS.floor }, plan.tiers);
+    for (const spot of spots) {
+      const j = makeVisual(spot.tier, spot.x, spot.y, false);
+      j.frozen = true;
+      j.falling = false;
+      j.vx = 0;
+      j.vy = 0;
+      pushBody(j);
+    }
+    bombAim = { x: plan.aim.x, y: plan.aim.y };
+    if (fx && fx.bombAim) fx.bombAim(bombAim.x, bombAim.y, BOMB_BLAST_RADIUS);
+  }
 }
 function onMute() {
   audio.toggleMuted();
@@ -1021,7 +1140,6 @@ function drawHome() {
   const crown = hero.crown_top_y || 142;
   const cx = hero.center_x || 180;
   const play = homeBox(L.play_button, [45, 317, 270, 68]);
-  const langBox = homeBox(L.lang_button, [108, 450, 144, 36]);
   const bestY = L.best_label_center_y || 420;
   useView();
   drawCoinChip(214, 2, 0.75);
@@ -1037,8 +1155,8 @@ function drawHome() {
   useView();
   button("play", "ui_btn_play_n", play[0], play[1], play[2], play[3], null);
   ink(t(lang, "best") + " " + commas(save.best), 180, bestY, 20, "#fff", 280);
-  button("lang", "ui_btn_wide_blue_n", langBox[0], langBox[1], langBox[2], langBox[3], [
-    { text: lang === "ko" ? "English" : "한국어", size: 14, face: lang === "ko" ? "dohyeon" : "jua" },
+  button("lang", "ui_btn_wide_blue_n", 50, 446, 260, 42, [
+    { text: langName(lang), size: 16, face: faceFor(lang) },
   ]);
 }
 function drawPrep() {
@@ -1055,14 +1173,44 @@ function drawMenu() {
     ctx.fillStyle = "#fff";
     ctx.fill();
   }
-  ctx.font = lang === "ko" ? '800 26px Jua, "Do Hyeon", sans-serif' : "800 26px Fredoka, sans-serif";
+  ctx.font = titleFont(26);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = NAVY;
+  let menuSize = 26;
+  while (menuSize > 11 && ctx.measureText(t(lang, "menu")).width > 240) {
+    menuSize -= 1;
+    ctx.font = titleFont(menuSize);
+  }
   ctx.fillText(t(lang, "menu"), 180, 196);
   button("resume", "ui_btn_wide_blue_n", 60, 230, 240, 64, [{ text: t(lang, "resume"), size: 20 }]);
   button("mute", "ui_btn_wide_blue_n", 60, 306, 240, 52, [{ text: audio.isMuted() ? t(lang, "soundOff") : t(lang, "soundOn"), size: 16 }]);
-  button("lang", "ui_btn_wide_blue_n", 60, 368, 240, 52, [{ text: lang === "ko" ? "English" : "한국어", size: 16, face: lang === "ko" ? "dohyeon" : "jua" }]);
+  button("lang", "ui_btn_wide_blue_n", 60, 368, 240, 52, [
+    { text: langName(lang), size: 16, face: faceFor(lang) },
+  ]);
+}
+function drawLangPicker() {
+  useView();
+  ctx.fillStyle = "rgba(30,42,74,0.45)";
+  ctx.fillRect(0, 0, 360, 640);
+  const rowH = 44;
+  const gap = 6;
+  const cardW = 312;
+  const cardH = LANGS.length * rowH + (LANGS.length - 1) * gap + 28;
+  const x = (360 - cardW) / 2;
+  const y = Math.max(12, Math.round((640 - cardH) / 2));
+  if (!drawFrameRect(ctx, uiAtlas, "ui_card", x, y, cardW, cardH)) {
+    roundRect(x, y, cardW, cardH, 22);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+  }
+  for (let i = 0; i < LANGS.length; i++) {
+    const row = LANGS[i];
+    const by = y + 14 + i * (rowH + gap);
+    button("lang:" + row.id, row.id === lang ? "ui_btn_wide_orange_n" : "ui_btn_wide_blue_n", x + 16, by, cardW - 32, rowH, [
+      { text: row.name, size: 16, face: faceFor(row.id) },
+    ]);
+  }
 }
 function applyScreenLayouts(cfg) {
   screenDim = (cfg.effects.gameover.overlay && cfg.effects.gameover.overlay.dim_alpha) || 0.55;
@@ -1204,7 +1352,7 @@ function drawOver() {
       if (coin) {
         const bands = overButtonBands(overInfo.mode);
         const hitBox = bands ? { x: coin.x, y: bands.coin.y0, w: coin.w, h: bands.coin.y1 - bands.coin.y0 } : null;
-        drawMetaButton("continueCoin", "ui_btn_coin_buy", coin.x + coin.w / 2, coin.y + coin.h / 2, 1, continueCoinLabel(lang, SHOP.continue, ads.rewardedOffers()), coin, hitBox);
+        drawMetaButton("continueCoin", "ui_btn_coin_buy", coin.x + coin.w / 2, coin.y + coin.h / 2, 1, continueCoinLabel(lang, SHOP.continue, watchAdShown()), coin, hitBox);
       }
     }
     return;
@@ -1251,7 +1399,7 @@ function drawOver() {
       ]);
     }
     button("continueCoin", "ui_btn_wide_blue_n", 78, cardY + 250, 204, 40, [
-      { text: continueCoinLabel(lang, SHOP.continue, ads.rewardedOffers()), size: 13, face: "card" },
+      { text: continueCoinLabel(lang, SHOP.continue, watchAdShown()), size: 13, face: "card" },
     ]);
     button("retry", "ui_btn_retry_n", 46, cardY + 298, 268, 58, null);
   } else {
@@ -1288,28 +1436,49 @@ function drawAdCard() {
   ctx.fillText(t(lang, "adMock"), canvas.width / 2, canvas.height / 2);
 }
 
+function visibleBox() {
+  const vv = window.visualViewport;
+  const w = vv && vv.width > 0 ? vv.width : (document.documentElement.clientWidth || window.innerWidth || 1);
+  const h = vv && vv.height > 0 ? vv.height : (document.documentElement.clientHeight || window.innerHeight || 1);
+  return { w, h, x: vv ? vv.offsetLeft || 0 : 0, y: vv ? vv.offsetTop || 0 : 0 };
+}
+
+function pinCanvas(box) {
+  const style = canvas.style;
+  style.position = "fixed";
+  style.margin = "0";
+  style.left = box.x + "px";
+  style.top = box.y + "px";
+  style.width = box.w + "px";
+  style.height = box.h + "px";
+}
+
 function render() {
   hits = [];
+  const box = visibleBox();
+  pinCanvas(box);
+  const rect = canvas.getBoundingClientRect();
+  const cssW = rect.width > 0 ? rect.width : box.w;
+  const cssH = rect.height > 0 ? rect.height : box.h;
   const dpr = Math.min(window.devicePixelRatio || 1, fx.q.dpr_cap || 2);
-  const cssW = window.innerWidth;
-  const cssH = window.innerHeight;
   const pw = Math.max(1, Math.round(cssW * dpr));
   const ph = Math.max(1, Math.round(cssH * dpr));
   if (canvas.width !== pw || canvas.height !== ph) {
     canvas.width = pw;
     canvas.height = ph;
+    pinCanvas(box);
   }
-  const scale = Math.min(cssW / 360, cssH / 640);
-  const boardX = (cssW - 360 * scale) / 2;
-  const boardY = (cssH - 640 * scale) / 2;
+  const placed = placeBoard(cssW, cssH);
+  const ratio = cssW > 0 ? canvas.width / cssW : dpr;
+  const { scale, boardX, boardY } = placed;
   const zoom = fx.zoom.s || 1;
-  const k = scale * dpr;
+  const k = scale * ratio;
   view.scale = scale;
   view.boardX = boardX;
   view.boardY = boardY;
   view.k = k * zoom;
-  view.ox = boardX * dpr + fx.shake.x * k + fx.zoom.x * k * (1 - zoom);
-  view.oy = boardY * dpr + fx.shake.y * k + fx.zoom.y * k * (1 - zoom);
+  view.ox = boardX * ratio + fx.shake.x * k + fx.zoom.x * k * (1 - zoom);
+  view.oy = boardY * ratio + fx.shake.y * k + fx.zoom.y * k * (1 - zoom);
   view.W = 360;
   view.H = 640;
   if (!sprites || sprites._dpr !== dpr) rebuildSprites(dpr);
@@ -1346,6 +1515,10 @@ function render() {
   }
   drawToast();
   drawAdCard();
+  if (langOpen) {
+    hits.length = 0;
+    drawLangPicker();
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -1422,6 +1595,14 @@ canvas.addEventListener("pointerdown", (event) => {
   if (inputLocked || (ads && ads.adBusy)) return;
   const p = pointerPos(event);
   const id = hitTest(p);
+  if (langOpen) {
+    if (id && id.indexOf("lang:") === 0) {
+      pressed = id;
+      return;
+    }
+    langOpen = false;
+    return;
+  }
   if (id) {
     pressed = id;
     return;
@@ -1507,10 +1688,17 @@ canvas.addEventListener("pointerup", (event) => {
     placeBomb(pos ? pos.x : p.x, pos ? pos.y : p.y);
     return;
   }
-  if (id && hitTest(p) === id && ACTIONS[id]) {
-    ACTIONS[id]();
-    aiming = false;
-    return;
+  if (id && hitTest(p) === id) {
+    if (id.indexOf("lang:") === 0) {
+      onPickLang(id.slice(5));
+      aiming = false;
+      return;
+    }
+    if (ACTIONS[id]) {
+      ACTIONS[id]();
+      aiming = false;
+      return;
+    }
   }
   if (aiming && screen === "play") {
     aiming = false;
@@ -1521,6 +1709,10 @@ canvas.addEventListener("pointerup", (event) => {
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 window.addEventListener("keydown", (event) => {
   keys.add(event.key.toLowerCase());
+  if (langOpen && event.key === "Escape") {
+    langOpen = false;
+    return;
+  }
   if (event.key === " " || event.key === "ArrowDown") {
     event.preventDefault();
     if (screen === "play" && bombAim) {
@@ -1652,13 +1844,7 @@ async function boot() {
     },
   });
   fxBox.fx = fx;
-  const heroLabels = cfg.effects.gameover.hero.labels;
-  heroLabels.en.coin = t("en", "coinAd", { n: SHOP.adCoins });
-  heroLabels.ko.coin = t("ko", "coinAd", { n: SHOP.adCoins });
-  heroLabels.en.continue = t("en", "continueAd");
-  heroLabels.ko.continue = t("ko", "continueAd");
-  heroLabels.en.retry = t("en", "retry");
-  heroLabels.ko.retry = t("ko", "retry");
+  syncLangFace();
   if (window.__artLoaded && window.__artLoaded.P) fx.setUI(window.__artLoaded.P, window.__artLoaded.pages);
   fx.hud.coinX = 300;
   fx.hud.coinY = 28;
@@ -1666,6 +1852,7 @@ async function boot() {
   const game = liveSdk();
   if (game && game.loadingStop) game.loadingStop();
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if (SHOT) applyShot(SHOT);
   requestAnimationFrame(frame);
 }
 
@@ -1725,9 +1912,7 @@ window.__JTM = {
   resetCoinAd() { save.adCoinAt = 0; save.adCoinsToday = 0; writeSave(save); },
   endRun() { if (screen === "play") triggerOver(); },
   setLang(next) {
-    lang = next;
-    if (fx && fx.pre) fx.pre.lb = prepLabels();
-    if (fx && fx.go) fx.go.lang = lang;
+    applyLang(next, false);
   },
   giveBomb(n) { save.bombs = clampBombStock((save.bombs | 0) + (n || 1), SHOP.playBombMax); writeSave(save); },
   armBomb() { onArmBomb(); },

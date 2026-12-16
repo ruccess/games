@@ -1,3 +1,4 @@
+import { collisionScaleAt } from "./tuning.js";
 /** Fixed-step circle physics. Mass is radius². Same-tier contact merges after mergeDelayMs. */
 
 export function createSim(balance, walls) {
@@ -144,6 +145,7 @@ function solvePairs(sim, P, impacts) {
   const bodies = sim.bodies;
   const e = P.restitution;
   const mu = frictionOf(sim, P);
+  const CS = collisionScaleAt(sim.playSec || 0);
   for (let i = 0; i < bodies.length; i++) {
     const a = bodies[i];
     if (a.busy) continue;
@@ -152,7 +154,7 @@ function solvePairs(sim, P, impacts) {
       if (b.busy) continue;
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      const min = a.r + b.r;
+      const min = (a.r + b.r) * CS;
       const d2 = dx * dx + dy * dy;
       if (d2 >= min * min || d2 < 1e-8) continue;
       const d = Math.sqrt(d2);
@@ -206,6 +208,7 @@ function collectMerges(sim, nowMs, delay, P) {
   const bodies = sim.bodies;
   const seen = new Set();
   const alive = new Set();
+  const CS = collisionScaleAt(sim.playSec || 0);
   for (let i = 0; i < bodies.length; i++) {
     const a = bodies[i];
     if (a.busy || a.frozen || a.explosive) continue;
@@ -217,7 +220,7 @@ function collectMerges(sim, nowMs, delay, P) {
       const dy = b.y - a.y;
       const baseSlop = P.mergeSlopPx == null ? 1.5 : P.mergeSlopPx;
       const slop = a.tier >= 8 && b.tier >= 8 && P.tier8MergeSlopPx != null ? P.tier8MergeSlopPx : baseSlop;
-      const reach = a.r + b.r + slop;
+      const reach = (a.r + b.r) * CS + slop;
       if (dx * dx + dy * dy > reach * reach) continue;
       const key = pairKey(a, b);
       alive.add(key);

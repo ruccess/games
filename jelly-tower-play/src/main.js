@@ -13,7 +13,7 @@ import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFro
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
 import { coinFlyTarget, placeBoard, playHudLayout } from "./layout.js";
-import { drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
+import { BOMB_CHIP, drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
 const SHOT = shotFromSearch(location.search);
@@ -273,7 +273,8 @@ function beginCharge(j) {
       return pts;
     };
     pack.onClearStart = (n) => {
-      onQuestDestroyed(questRun, [n.id], TUNING);
+      const failed = onQuestDestroyed(questRun, [n.id], TUNING);
+      if (failed) noteQuestFailed();
       if (sim.bodies.includes(n)) removeBody(sim, n);
     };
   }
@@ -546,6 +547,14 @@ function watch(grant) {
   });
   if (!ok && !(ads.rewardedOffers && !ads.rewardedOffers())) toast(t(lang, "adFail"));
 }
+function noteQuestFailed() {
+  if (questRun.active) {
+    questRun.active = null;
+    questRun.expiring = false;
+    questRun.dropsLeft = TUNING.quest.dropsAfterEnd;
+  }
+  if (run) run.questFailed = (run.questFailed || 0) + 1;
+}
 function questBody() {
   if (!questRun.active || !sim) return null;
   for (const b of sim.bodies) if (b.id === questRun.active.id) return b;
@@ -602,6 +611,7 @@ function bodyAt(x, y) {
   return null;
 }
 let removeNotice = null;
+let removeBanner = null;
 function setRemoveClock(paused) {
   if (!fx || !fx.clock) return;
   if (paused) fx.clock.pauseScale = 0;
@@ -612,7 +622,8 @@ function enterRemove(source) {
   removeNotice = null;
   if (fx.v7 && fx.v7.setBoard) fx.v7.setBoard(sim.bodies);
   if (fx.removeModeOn) fx.removeModeOn(sim.bodies);
-  fx.emit("remove_mode_on");
+  if (fx.cfg && fx.cfg.events && fx.cfg.events.remove_mode_on) fx.emit("remove_mode_on");
+  else audio.onEvent("remove_mode_on", { noDelay: true });
   setRemoveClock(true);
 }
 function exitRemove() {
@@ -1265,8 +1276,8 @@ function drawHudBomb() {
   const fit = 0.78;
   const w = (base ? base.w / 2 : 60) * fit;
   const h = (base ? base.h / 2 : 65) * fit;
-  const x = 308;
-  const y = 48;
+  const x = BOMB_CHIP.x;
+  const y = BOMB_CHIP.y;
   if (!drawFrameRect(ctx, uiAtlas, key, x, y, w, h)) {
     roundRect(x, y, w, h, 16);
     ctx.fillStyle = count > 0 ? "#3C7DFF" : "#C5CDD8";
@@ -1363,13 +1374,16 @@ function drawRemoveHud() {
   if (!state.disabled) hit("removeChip", hitBox.x, hitBox.y, hitBox.w, hitBox.h);
 }
 function drawRemoveChrome() {
-  if (!removeRun.mode) return;
+  if (!removeRun.mode) {
+    removeBanner = null;
+    return;
+  }
   useView();
   const selected = removeRun.selectedId != null;
   const blocked = removeNotice && performance.now() < removeNotice.until;
   const kind = blocked ? "blocked" : selected ? "again" : "pick";
   const text = blocked ? t(lang, "removeNo") : selected ? t(lang, "removeAgain") : t(lang, "removeHint");
-  drawRemoveHint(ctx, text, kind, font);
+  removeBanner = drawRemoveHint(ctx, text, kind, font);
   drawRemoveActions(ctx, uiAtlas, selected);
   if (selected) {
     hit("removeConfirm", 214 - 27, 166 - 27, 54, 54);
@@ -1792,7 +1806,8 @@ function render() {
   }
   if (screen === "play") {
     drawHud();
-    drawHint();
+    if (!removeRun.mode && !bombAim) drawHint();
+    else lastHint = null;
     drawBombHint();
   } else if (screen === "home") drawHome();
   else if (screen === "prep") drawPrep();
@@ -2377,6 +2392,8 @@ window.__JTM = {
       hint: hintMode,
       hintA,
       hintBox: lastHint,
+      removeBanner,
+      questFailed: run ? run.questFailed || 0 : 0,
       bombAim: bombAim ? { x: bombAim.x, y: bombAim.y } : null,
       quest: questRun.active ? { tier: questRun.active.tier, turns: questRun.active.turns } : null,
       remove: removeRun.mode ? { selected: removeRun.selectedId != null } : null,

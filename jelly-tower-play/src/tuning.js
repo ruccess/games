@@ -1,6 +1,6 @@
 /**
  * Round 7 starting values (청4, 2026-12-16).
- * Change numbers here. The game, the bomb ring, and the effect timings read this file.
+ * Change numbers here. The game and the bomb ring read this file.
  *
  * Friction follows the spec ramp: 0.25 until 60s, then 0.12.
  * The old constant 0.4 is the previous build, not a third step.
@@ -16,21 +16,28 @@ export const TUNING = {
     gravityPxPerS2: 1550,
     spawnSpinRadPerS: 1.2,
     dropCooldownMs: 450,
+    // Collision radius stays 1 until 60s, then grows to 1.06 at 120s. Drawn size does not change.
+    collisionScaleRamp: [
+      { atSec: 60, scale: 1.0 },
+      { atSec: 120, scale: 1.06 },
+    ],
   },
   dropTierTable: [
     { fromSec: 0, probs: [60, 40, 0, 0, 0] },
     { fromSec: 30, probs: [55, 38, 7, 0, 0] },
     { fromSec: 45, probs: [52, 38, 10, 0, 0] },
     { fromSec: 60, probs: [44, 34, 18, 4, 0] },
-    { fromSec: 90, probs: [38, 32, 20, 8, 2] },
-    { fromSec: 150, probs: [34, 30, 20, 11, 5] },
+    { fromSec: 90, probs: [34, 30, 22, 10, 4] },
+    { fromSec: 120, probs: [30, 28, 22, 13, 7] },
+    { fromSec: 180, probs: [26, 26, 23, 15, 10] },
   ],
   quest: {
     tiers: [2, 3, 4, 5],
     turnsPlus: 4,
     coinsFromTier2: [5, 8, 12, 16],
     firstAtSec: 60,
-    dropsAfterEnd: 6,
+    dropsAfterEnd: 14,
+    target: { requireUncovered: true, maxRowsFromTop: 3, rowPx: 36 },
     dangerMarginPx: 90,
     lookaheadDrops: 3,
     kingTier: 8,
@@ -58,16 +65,9 @@ export const TUNING = {
   },
   // Danger-line free remove stays hidden until the run is this old.
   removeAdOfferMinSec: 90,
+  // bomb_destroy is the only effect timing kept here. The other effect timings live in anim/v7/anim-v7-config.js.
   fx: {
     bomb_destroy: { staggerMs: 40, durationMs: 280 },
-    quest_start: { durationMs: 400 },
-    quest_tick: { durationMs: 150 },
-    quest_last_turn: { durationMs: 600 },
-    quest_success: { durationMs: 800 },
-    quest_fail: { durationMs: 500 },
-    remove_select: { durationMs: 120 },
-    remove_cancel: { durationMs: 120 },
-    remove_poof: { durationMs: 350 },
   },
 };
 
@@ -84,4 +84,20 @@ export function frictionAt(playSec) {
 /** Signed spin in rad/s, uniform in [-max, max]. rng returns [0, 1). */
 export function spawnSpin(rng, max = TUNING.physics.spawnSpinRadPerS) {
   return (rng() * 2 - 1) * max;
+}
+
+/** Collision radius scale. 1 until the first key, then linear to the next, then the last value. */
+export function collisionScaleAt(sec) {
+  const r = TUNING.physics.collisionScaleRamp;
+  if (!r || !r.length) return 1;
+  const t = sec > 0 ? sec : 0;
+  if (t <= r[0].atSec) return r[0].scale;
+  for (let i = 1; i < r.length; i++) {
+    if (t < r[i].atSec) {
+      const a = r[i - 1];
+      const b = r[i];
+      return a.scale + (b.scale - a.scale) * (t - a.atSec) / (b.atSec - a.atSec);
+    }
+  }
+  return r[r.length - 1].scale;
 }

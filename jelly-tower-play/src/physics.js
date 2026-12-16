@@ -57,6 +57,11 @@ export function stepSim(sim, dtSec, nowMs) {
   return { merges, impacts };
 }
 
+function frictionOf(sim, P) {
+  if (typeof P.frictionAt === "function") return P.frictionAt(sim.playSec || 0);
+  return P.friction;
+}
+
 function substep(sim, h, P, impacts) {
   const g = P.gravityPxPerS2;
   const damp = Math.exp(-P.frictionAir * 60 * h);
@@ -68,6 +73,11 @@ function substep(sim, h, P, impacts) {
     b.vy += g * h;
     b.vx *= damp;
     b.vy *= damp;
+    if (b.vr) {
+      b.rot = (b.rot || 0) + b.vr * h;
+      b.vr *= damp;
+      if (b.vr > -0.02 && b.vr < 0.02) b.vr = 0;
+    }
     if (b.vx > 2200) b.vx = 2200;
     else if (b.vx < -2200) b.vx = -2200;
     if (b.vy > 2200) b.vy = 2200;
@@ -124,7 +134,7 @@ function solveWalls(sim, P, impacts) {
       if (b.vy > 0) {
         if (hit > 120) impacts.push({ b, speed: hit, nx: 0, ny: -1 });
         b.vy = -b.vy * e;
-        b.vx *= 1 - P.friction * 0.5;
+        b.vx *= 1 - frictionOf(sim, P) * 0.5;
       }
     }
   }
@@ -133,7 +143,7 @@ function solveWalls(sim, P, impacts) {
 function solvePairs(sim, P, impacts) {
   const bodies = sim.bodies;
   const e = P.restitution;
-  const mu = P.friction;
+  const mu = frictionOf(sim, P);
   for (let i = 0; i < bodies.length; i++) {
     const a = bodies[i];
     if (a.busy) continue;

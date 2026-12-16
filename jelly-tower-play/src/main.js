@@ -1,6 +1,9 @@
 import { BALANCE, BOARD, BOMB_BLAST_RADIUS, BOOM_JELLY_RADIUS, CFG, SHOP } from "./config.js";
+import { TUNING, spawnSpin } from "./tuning.js";
 import { createAds, gameOverMode } from "./ads.js";
-import { applyRadii, chooseTier, dangerState, pileNearDanger, roundCoinReward, stepDangerAssist } from "./rules.js";
+import { applyRadii, chooseTier, dangerState, pileNearDanger, probsFor, roundCoinReward, stepDangerAssist } from "./rules.js";
+import { createQuest, onQuestDestroyed, onQuestDrop, onQuestMerge, pickQuestBody, questDue, startQuest, tickQuestExpire } from "./quest.js";
+import { cancelRemove, confirmRemove, createRemove, finishRemove, noteRemoveAd, openRemove, removeOffers, removePrice, removeTap } from "./remove.js";
 import { createSim, removeBody, stepSim } from "./physics.js";
 import { loadSave, rollDaily, writeSave } from "./save.js";
 import { LANGS, bodyFamily, continueCoinLabel, faceFor, langName, pickLang, t, titleFamily } from "./i18n.js";
@@ -9,7 +12,8 @@ import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
-import { placeBoard } from "./layout.js";
+import { coinFlyTarget, placeBoard, playHudLayout } from "./layout.js";
+import { drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
 const SHOT = shotFromSearch(location.search);
@@ -74,6 +78,9 @@ let bombAim = null;
 let aimingBomb = false;
 let carryBomb = false;
 let dangerBoostLeft = 0;
+let dangerWarn = false;
+let questRun = createQuest();
+let removeRun = createRemove();
 let wasNear = false;
 let lastHint = { x: 40, y: 96, w: 200, h: 24 };
 const heard = [];
@@ -91,7 +98,7 @@ let toastUntil = 0;
 let inputLocked = false;
 let unlockAt = 0;
 let gp = false;
-let view = { k: 1, ox: 0, oy: 0, W: 360, H: 640, scale: 1, boardX: 0, boardY: 0 };
+let view = { k: 1, ox: 0, oy: 0, W: 360, H: 640, scale: 1, boardX: 0, boardY: 0, cssW: 1280, cssH: 720 };
 let frameTimes = [];
 let frameCount = 0;
 let lastTs = 0;
@@ -205,6 +212,7 @@ function canCoinAd() {
   if (!CFG.ADS_ENABLED || !ads || !ads.sdkReady || ads.adBusy) return false;
   if (save.adCoinsToday >= SHOP.adCoinsPerDay) return false;
   if (save.adCoinAt && Date.now() - save.adCoinAt < SHOP.adCoinCooldownSec * 1000) return false;
+  if (typeof ads.rewardedOffers === "function" && !ads.rewardedOffers()) return false;
   return true;
 }
 
@@ -249,20 +257,23 @@ function beginCharge(j) {
       }
       n.vx += vx;
       n.vy += vy;
-      if (hitsGiven < BALANCE.explosion.hitScoreCap) {
+      if (!j.playerBomb && hitsGiven < BALANCE.explosion.hitScoreCap) {
         score += BALANCE.explosion.hitScorePerJelly;
         hitsGiven += 1;
       }
     },
   };
   if (j.playerBomb) {
+    let cleared = 0;
     pack.clearMaxTier = BALANCE.explosion.bombRemoveMaxTier;
     pack.pointsEach = (n) => {
-      const pts = clearPoints(BALANCE, n.tier);
+      const pts = clearPoints(BALANCE, n.tier, cleared);
+      if (pts > 0) cleared += 1;
       score += pts;
       return pts;
     };
     pack.onClearStart = (n) => {
+      onQuestDestroyed(questRun, [n.id], TUNING);
       if (sim.bodies.includes(n)) removeBody(sim, n);
     };
   }
@@ -283,6 +294,7 @@ function spawnBoom(x, y, purchased) {
 
 function finishMerge(a, b) {
   if (screen !== "play") return;
+  const questHit = onQuestMerge(questRun, [a.id, b.id], TUNING);
   const tier = a.tier;
   const x = (a.x + b.x) / 2;
   const y = (a.y + b.y) / 2;
@@ -300,6 +312,14 @@ function finishMerge(a, b) {
     tier8ThisRound = true;
   }
   score += pts;
+  if (questHit) {
+    if (questHit.coins > 0) {
+      save.coins += questHit.coins;
+      writeSave(save);
+      if (fx.questSuccess) fx.questSuccess(questHit.coins, x, y, questHit.tier);
+      else fx.coins(x, y, Math.min(8, questHit.coins));
+    }
+  }
   const made = tier < 8 ? tier + 1 : 8;
   if (made > maxTier) {
     maxTier = made;
@@ -332,7 +352,7 @@ function spawnHold() {
   fx.spawn(held);
 }
 function releaseHeld() {
-  if (!held || releasing || screen !== "play") return;
+  if (!held || releasing || screen !== "play" || removeRun.mode) return;
   if (fx.clock.time < dropLockUntil) {
     queuedDrop = true;
     return;
@@ -350,6 +370,7 @@ function releaseHeld() {
     j.born = fx.clock.time;
     j.falling = true;
     j.landed = false;
+    if (!j.playerBomb) j.vr = spawnSpin(Math.random);
     const wasBomb = !!j.playerBomb;
     pushBody(j);
     dropIndex += 1;
@@ -360,6 +381,7 @@ function releaseHeld() {
       nextTier = rollAt(dropIndex + 1);
     }
     cooldownUntil = fx.clock.time + BALANCE.physics.dropCooldownMs;
+    noteQuestDrop();
   });
 }
 
@@ -391,6 +413,11 @@ function startRound(opts) {
   bombAim = null;
   aimingBomb = false;
   dangerBoostLeft = 0;
+  dangerWarn = false;
+  questRun = createQuest();
+  removeRun = createRemove();
+  removeNotice = null;
+  setRemoveClock(false);
   wasNear = false;
   carryBomb = false;
   const showHint = firstRound;
@@ -413,6 +440,10 @@ function startRound(opts) {
 
 function triggerOver() {
   if (screen !== "play") return;
+  if (removeRun.mode) {
+    cancelRemove(removeRun);
+    exitRemove();
+  }
   cancelDimFade();
   const bestBefore = save.best;
   const finalScore = score;
@@ -423,7 +454,8 @@ function triggerOver() {
   aimingBomb = false;
   if (save.bombs > 0) carryBomb = true;
   const offer = ads.onGameOver(run, finalScore, bestBefore);
-  const mode = gameOverMode(finalScore, bestBefore, run.continueUsed, CFG.CONTINUE_OFFER_MIN_RATIO);
+  let mode = gameOverMode(finalScore, bestBefore, run.continueUsed, CFG.CONTINUE_OFFER_MIN_RATIO);
+  if (!ads.rewardedOffers()) mode = "retry";
   const record = finalScore > bestBefore;
   const due = roundCoinReward(BALANCE, finalScore, { newRecord: record });
   const coins = settleRoundCoins(run, due);
@@ -490,19 +522,184 @@ function revive(fromAd) {
   gameplayStart();
 }
 
+function adsDisabledCode(err) {
+  const code = err && err.code;
+  return code === "adsDisabled" || code === "adsDisabledBasicLaunch";
+}
+function noteAdsDisabled(err) {
+  if (!adsDisabledCode(err)) return false;
+  if (fx && fx.pre) fx.pre.rewarded = false;
+  if (fx && fx.go) {
+    fx.go.rewarded = false;
+    fx.go.mode = "nocontinue";
+  }
+  if (overInfo) {
+    overInfo.mode = "retry";
+    overInfo.showAd = false;
+  }
+  return true;
+}
 function watch(grant) {
-  const ok = ads.rewarded(grant, () => {
+  const ok = ads.rewarded(grant, (err) => {
+    if (noteAdsDisabled(err)) return;
     toast(t(lang, "adFail"));
   });
-  if (!ok) toast(t(lang, "adFail"));
+  if (!ok && !(ads.rewardedOffers && !ads.rewardedOffers())) toast(t(lang, "adFail"));
 }
-function grantCoins() {
-  save.coins += SHOP.adCoins;
-  save.adCoinsToday += 1;
-  save.adCoinAt = Date.now();
-  writeSave(save);
-  fx.coins(180, 360, 8);
-  fx.reward(180, 320, t(lang, "adCoins", { n: SHOP.adCoins }));
+function questBody() {
+  if (!questRun.active || !sim) return null;
+  for (const b of sim.bodies) if (b.id === questRun.active.id) return b;
+  return null;
+}
+function questContext() {
+  const upcoming = [];
+  if (held && !held.playerBomb) upcoming.push(held.tier);
+  else if (currentTier) upcoming.push(currentTier);
+  if (nextTier) upcoming.push(nextTier);
+  return {
+    tuning: TUNING,
+    dangerY: LINE,
+    upcoming,
+    probs: probsFor(BALANCE, playSec),
+    activeId: questRun.active ? questRun.active.id : null,
+  };
+}
+function maybeStartQuest() {
+  if (!sim || questRun.active || removeRun.mode) return;
+  if (!questDue(questRun, playSec, TUNING)) return;
+  const body = pickQuestBody(sim.bodies, questContext(), Math.random);
+  if (!body) return;
+  startQuest(questRun, body, TUNING);
+  if (fx.v7 && fx.v7.setBoard) fx.v7.setBoard(sim.bodies);
+  if (fx.questStart) fx.questStart(body, questRun.active.turns);
+}
+function noteQuestDrop() {
+  const res = onQuestDrop(questRun, playSec, TUNING);
+  if (!res || !fx.questTick) return;
+  const b = questBody();
+  if (res.turns > 0) fx.questTick(res.turns, b);
+}
+function resolveQuest() {
+  const expired = tickQuestExpire(questRun, playSec, TUNING);
+  if (!expired) return;
+  if (fx.questFail) fx.questFail("timeout");
+}
+function removeContext() {
+  return {
+    kingTier: TUNING.remove.kingTier,
+    questId: questRun.active ? questRun.active.id : null,
+  };
+}
+function bodyAt(x, y) {
+  if (!sim) return null;
+  for (let i = sim.bodies.length - 1; i >= 0; i--) {
+    const b = sim.bodies[i];
+    if (!b || b.clearing) continue;
+    const dx = b.x - x;
+    const dy = b.y - y;
+    if (dx * dx + dy * dy <= b.r * b.r) return b;
+  }
+  return null;
+}
+let removeNotice = null;
+function setRemoveClock(paused) {
+  if (!fx || !fx.clock) return;
+  if (paused) fx.clock.pauseScale = 0;
+  else if (!fx.adActive) fx.clock.pauseScale = 1;
+}
+function enterRemove(source) {
+  openRemove(removeRun, source);
+  removeNotice = null;
+  if (fx.v7 && fx.v7.setBoard) fx.v7.setBoard(sim.bodies);
+  if (fx.removeModeOn) fx.removeModeOn(sim.bodies);
+  fx.emit("remove_mode_on");
+  setRemoveClock(true);
+}
+function exitRemove() {
+  if (fx.removeCancel) fx.removeCancel();
+  if (fx.removeModeOff) fx.removeModeOff();
+  setRemoveClock(false);
+  removeNotice = null;
+}
+function showRemoveDenied(body) {
+  removeNotice = { kind: "blocked", until: performance.now() + 800 };
+  if (!body || !fx.removeSelect) return;
+  const king = body.tier >= TUNING.remove.kingTier;
+  const quest = questRun.active && body.id === questRun.active.id;
+  if (king || quest) fx.removeSelect(body);
+}
+function poofBody(body) {
+  if (!body) return;
+  if (sim && sim.bodies.includes(body)) removeBody(sim, body);
+  if (fx.removePoof) {
+    fx.removePoof(body, { onPoofDone() {} });
+    return;
+  }
+  if (sim && sim.bodies.includes(body)) removeBody(sim, body);
+}
+function applyRemoveResult(res) {
+  if (!res || !res.event) return;
+  if (res.event === "remove_denied") {
+    showRemoveDenied(bodyAtId(res.id));
+    return;
+  }
+  if (res.event === "remove_cancel") {
+    exitRemove();
+    return;
+  }
+  if (res.event === "remove_select") {
+    const b = bodyAtId(res.id);
+    if (b && fx.removeSelect) fx.removeSelect(b);
+    removeNotice = null;
+    return;
+  }
+  if (res.event === "remove_poof") {
+    const price = removePrice(removeRun);
+    if (price > 0 && !spend(price)) return;
+    const body = bodyAtId(res.id);
+    finishRemove(removeRun);
+    if (fx.removeModeOff) fx.removeModeOff();
+    setRemoveClock(false);
+    removeNotice = null;
+    poofBody(body);
+  }
+}
+function bodyAtId(id) {
+  if (!sim || id == null) return null;
+  for (const b of sim.bodies) if (b.id === id) return b;
+  return null;
+}
+function onRemoveBuy() {
+  if (screen !== "play" || removeRun.mode || bombAim) return;
+  const offer = removeOffers(removeRun, save.coins, dangerWarn, canCoinAd(), playSec);
+  if (!offer.buy) return;
+  if (save.coins < SHOP.remove) {
+    toast(t(lang, "coinFail"));
+    return;
+  }
+  enterRemove("coin");
+}
+function onRemoveAd() {
+  if (screen !== "play" || removeRun.mode) return;
+  const offer = removeOffers(removeRun, save.coins, dangerWarn, canCoinAd(), playSec);
+  if (offer.free) {
+    enterRemove("ad");
+    return;
+  }
+  if (!offer.ad) return;
+  watch(() => {
+    if (removeRun.used >= TUNING.remove.maxPerRun || removeRun.adUsed) return;
+    save.adCoinsToday += 1;
+    save.adCoinAt = Date.now();
+    writeSave(save);
+    noteRemoveAd(removeRun);
+    fx.reward(180, 220, t(lang, "adCoins"));
+    enterRemove("ad");
+  });
+}
+function onRemoveConfirm() {
+  if (!removeRun.mode) return;
+  applyRemoveResult(confirmRemove(removeRun));
 }
 function grantBomb() {
   save.bombs = grantBombStock(save.bombs, SHOP.playBombMax);
@@ -518,6 +715,7 @@ function placeBomb(x, y) {
   writeSave(save);
   bombAim = null;
   aimingBomb = false;
+  if (fx.bombMarkersRelease) fx.bombMarkersRelease();
   spawnBoom(px, py, true);
 }
 function spend(n) {
@@ -579,9 +777,7 @@ function onContinueCoin() {
   revive(false);
 }
 function onCoinAd() {
-  if (!purchaseAllowed(screen) || !canCoinAd()) return;
-  audio.onEvent("button_press", { noDelay: true });
-  watch(grantCoins);
+  onRemoveAd();
 }
 function denyBombBuy() {
   audio.onEvent("button_denied", { noDelay: true });
@@ -643,12 +839,13 @@ function onBuyPlayBomb() {
   grantBomb();
 }
 function onArmBomb() {
-  if (screen !== "play") return;
+  if (screen !== "play" || removeRun.mode) return;
   const tap = hudBombTap(save.bombs);
   audio.onEvent(tap.event, { noDelay: true });
   if (!tap.arm) return;
   if (bombAim) {
     if (fx.aim) fx.bombAimRelease();
+    if (fx.bombAimMarkersClear) fx.bombAimMarkersClear();
     bombAim = null;
     aimingBomb = false;
     if (!held) spawnHold();
@@ -665,7 +862,7 @@ function gameOverLabels(id) {
     score: t(id, "scoreWord"),
     continue: t(id, "continueAd"),
     retry: t(id, "retry"),
-    coin: t(id, "coinAd", { n: SHOP.adCoins }),
+    coin: t(id, "coinAd"),
   };
 }
 function syncLangFace() {
@@ -782,13 +979,20 @@ const ACTIONS = {
   resume: onResume,
   menuBomb: onBuyPlayBomb,
   armBomb: onArmBomb,
+  removeBuy: onRemoveBuy,
+  removeAd: onRemoveAd,
+  removeChip: onRemoveChip,
+  removeConfirm: onRemoveConfirm,
+  removeCancel() { if (removeRun.mode) applyRemoveResult(cancelRemove(removeRun)); },
   lang: onLang,
   mute: onMute,
 };
 
 function stepPlay(dtMs) {
   if (screen !== "play" || !sim) return;
+  if (removeRun.mode) return;
   playSec += dtMs / 1000;
+  sim.playSec = playSec;
   if (held && !releasing) {
     const r = held.r;
     const x = clampX(targetX, r);
@@ -818,6 +1022,9 @@ function stepPlay(dtMs) {
   const danger = dangerState(sim.bodies, LINE, BALANCE.danger.warnMarginPx, fx.clock.time, BALANCE.danger.graceAfterSpawnMs);
   const warn = danger.warn;
   const over = danger.over;
+  dangerWarn = warn || over;
+  maybeStartQuest();
+  resolveQuest();
   for (const b of sim.bodies) {
     if (!b.face) continue;
     if (warn) b.face.set("scared", 500);
@@ -937,19 +1144,33 @@ function drawJarRimFront() {
     ctx.stroke();
   }
 }
+function blockedRemoveBody(b) {
+  if (!b) return false;
+  if (b.tier >= TUNING.remove.kingTier) return true;
+  return !!(questRun.active && b.id === questRun.active.id);
+}
 function drawSettled() {
   if (!sim) return;
-  for (const b of sim.bodies) drawJelly(b);
+  const picking = screen === "play" && removeRun.mode;
+  for (const b of sim.bodies) {
+    if (picking && blockedRemoveBody(b)) {
+      ctx.save();
+      ctx.filter = "saturate(0.3)";
+      drawJelly(b);
+      ctx.restore();
+    } else drawJelly(b);
+  }
   if (fx && fx.clearing) for (const g of fx.clearing) drawJelly(g);
 }
 function drawHeld() {
   if (held) drawJelly(held);
 }
 function drawCoinChip(x, y, scale) {
-  const fit = scale || 1;
   const frame = uiAtlas && uiAtlas.frames.ui_hud_coin_chip;
-  const w = (frame ? frame.w / 2 : 126) * fit;
-  const h = (frame ? frame.h / 2 : 48) * fit;
+  const box = scale && typeof scale === "object" ? scale : null;
+  const fit = box ? 1 : (scale || 1);
+  const w = box ? box.w : (frame ? frame.w / 2 : 126) * fit;
+  const h = box ? box.h : (frame ? frame.h / 2 : 48) * fit;
   if (!drawFrameRect(ctx, uiAtlas, "ui_hud_coin_chip", x, y, w, h)) {
     roundRect(x, y, w, h, 20);
     ctx.fillStyle = "#fff";
@@ -975,8 +1196,9 @@ function drawCoinChip(x, y, scale) {
   ctx.textBaseline = "middle";
   ctx.fillText(label, right, cy);
   if (fx && fx.hud) {
-    fx.hud.coinX = x + w * 0.28;
-    fx.hud.coinY = y + h / 2;
+    const fly = coinFlyTarget({ x, y, w, h });
+    fx.hud.coinX = fly.x;
+    fx.hud.coinY = fly.y;
   }
 }
 function drawMetaButton(id, key, cx, cy, scale, text, box, hitBox) {
@@ -1067,9 +1289,10 @@ function drawHudBomb() {
 }
 function drawHud() {
   useView();
+  const hud = playHudLayout(view.cssW, view.cssH, lang);
   iconButton("pause", "ui_btn_pause_n", 4, 6, 44, 44);
-  if (!drawFrameRect(ctx, uiAtlas, "ui_pill_score", 50, 8, 100, 46)) {
-    roundRect(50, 8, 100, 46, 22);
+  if (!drawFrameRect(ctx, uiAtlas, "ui_pill_score", hud.score.x, hud.score.y, hud.score.w, hud.score.h)) {
+    roundRect(hud.score.x, hud.score.y, hud.score.w, hud.score.h, 22);
     ctx.fillStyle = "#fff";
     ctx.fill();
   }
@@ -1077,21 +1300,81 @@ function drawHud() {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = NAVY;
-  ctx.fillText(commas(score), 100, 32);
-  drawCoinChip(154, 6);
-  if (!drawFrameRect(ctx, uiAtlas, "ui_plate_next", 286, 2, 70, 44)) {
-    roundRect(286, 2, 70, 44, 12);
+  ctx.fillText(commas(score), hud.score.x + hud.score.w / 2, hud.score.y + hud.score.h / 2 + 1);
+  drawCoinChip(hud.coin.x, hud.coin.y, hud.coin);
+  const plate = hud.next;
+  if (!drawFrameRect(ctx, uiAtlas, "ui_plate_next", plate.x, plate.y, plate.w, plate.h)) {
+    roundRect(plate.x, plate.y, plate.w, plate.h, 12);
     ctx.fillStyle = "#fff";
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = NAVY;
     ctx.stroke();
   }
-  const preview = makeVisual(nextTier, 321, 24, false);
+  const preview = makeVisual(nextTier, plate.x + plate.w / 2, plate.y + plate.h / 2, false);
   preview.scale = Math.min(1, 16 / preview.r);
   preview.face = { state: "idle", eyeOpen: 1, pose: {}, partsMix: 0 };
   drawJelly(preview);
   drawHudBomb();
+  drawRemoveHud();
+}
+function drawPill(id, x, y, w, h, text, fill) {
+  roundRect(x, y, w, h, 16);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = NAVY;
+  ctx.stroke();
+  ink(text, x + w / 2, y + h / 2 + 1, 13, "#fff", w - 12);
+  if (id) hit(id, x, y, w, h);
+}
+function onRemoveChip() {
+  if (screen !== "play" || (bombAim && !removeRun.mode)) return;
+  if (removeRun.mode) {
+    applyRemoveResult(cancelRemove(removeRun));
+    return;
+  }
+  const offer = removeOffers(removeRun, save.coins, dangerWarn, canCoinAd(), playSec);
+  if (offer.ad || offer.free) onRemoveAd();
+  else onRemoveBuy();
+}
+function removeChipState() {
+  const offer = removeOffers(removeRun, save.coins, dangerWarn, canCoinAd(), playSec);
+  const left = Math.max(0, TUNING.remove.maxPerRun - removeRun.used);
+  const down = pressed === "removeChip";
+  const spent = left <= 0 && !removeRun.mode;
+  let key = "v7_btn_hud_remove_available";
+  if (spent) key = "v7_btn_hud_remove_disabled";
+  else if (removeRun.mode) key = "v7_btn_hud_remove_active";
+  else if (down) key = "v7_btn_hud_remove_pressed";
+  let badge = null;
+  if (removeRun.mode) badge = "v7_badge_remove_uses" + Math.min(2, left);
+  else if (offer.ad) badge = "v7_badge_remove_ad";
+  else if (!spent && save.coins >= SHOP.remove) badge = "v7_badge_remove_price";
+  else if (!spent) badge = "v7_badge_remove_price_off";
+  const pulse = offer.ad ? 1 + 0.06 * (0.5 - 0.5 * Math.cos(performance.now() / 500 * Math.PI)) : 1;
+  return { key, badge, pulse, disabled: spent };
+}
+function drawRemoveHud() {
+  if (screen !== "play" || (bombAim && !removeRun.mode)) return;
+  useView();
+  const state = removeChipState();
+  const hitBox = drawRemoveChip(ctx, uiAtlas, state);
+  if (!state.disabled) hit("removeChip", hitBox.x, hitBox.y, hitBox.w, hitBox.h);
+}
+function drawRemoveChrome() {
+  if (!removeRun.mode) return;
+  useView();
+  const selected = removeRun.selectedId != null;
+  const blocked = removeNotice && performance.now() < removeNotice.until;
+  const kind = blocked ? "blocked" : selected ? "again" : "pick";
+  const text = blocked ? t(lang, "removeNo") : selected ? t(lang, "removeAgain") : t(lang, "removeHint");
+  drawRemoveHint(ctx, text, kind, font);
+  drawRemoveActions(ctx, uiAtlas, selected);
+  if (selected) {
+    hit("removeConfirm", 214 - 27, 166 - 27, 54, 54);
+    hit("removeCancel", 146 - 24, 166 - 24, 48, 48);
+  }
 }
 function homeBox(spec, fallback) {
   const box = layoutBox(spec) || layoutBox(fallback);
@@ -1404,11 +1687,6 @@ function drawOver() {
     button("retry", "ui_btn_retry_n", 46, cardY + 298, 268, 58, null);
   } else {
     button("retry", "ui_btn_retry_n", 40, cardY + 160, 280, 84, null);
-    if (canCoinAd()) {
-      button("coinAd", "ui_btn_wide_orange_n", 58, cardY + 256, 244, 52, [
-        { text: t(lang, "coinAd", { n: SHOP.adCoins }), size: 13 },
-      ]);
-    }
   }
 }
 function drawToast() {
@@ -1468,6 +1746,8 @@ function render() {
     canvas.height = ph;
     pinCanvas(box);
   }
+  view.cssW = cssW;
+  view.cssH = cssH;
   const placed = placeBoard(cssW, cssH);
   const ratio = cssW > 0 ? canvas.width / cssW : dpr;
   const { scale, boardX, boardY } = placed;
@@ -1492,13 +1772,22 @@ function render() {
   }
   if (screen === "play" || screen === "over" || screen === "menu") {
     if (screen === "menu") fx.dim.a = screenDim;
+    if (sim && fx.v7 && fx.v7.setBoard) fx.v7.setBoard(sim.bodies);
+    if (screen === "play" && bombAim && fx.bombAimMarkers) fx.bombAimMarkers(bombAim.x, bombAim.y, sim.bodies, BOMB_BLAST_RADIUS);
     drawJarInterior();
+    if (screen === "play" && removeRun.mode) {
+      useView();
+      drawRemoveVeil(ctx);
+    }
     drawSettled();
     drawJarRimFront();
     if (fx.ui) fx.drawDangerLine(ctx, view);
-    drawHeld();
+    if (!(screen === "play" && removeRun.mode)) drawHeld();
+    if (fx.v7 && fx.v7.drawJellyOverlays) fx.v7.drawJellyOverlays(ctx, view);
     fx.drawWorld(ctx, view);
     for (const c of fx.coinsFly) fx.drawCoin(ctx, view, c.x, c.y, 11, c.rot, c.s);
+    if (fx.v7 && fx.v7.drawFront) fx.v7.drawFront(ctx, view);
+    if (screen === "play") drawRemoveChrome();
     fx.drawScreen(ctx, view);
   }
   if (screen === "play") {
@@ -1631,6 +1920,7 @@ canvas.addEventListener("pointerdown", (event) => {
       return;
     }
   }
+  if (screen === "play" && removeRun.mode) return;
   if (screen === "play" && bombAim) {
     aimingBomb = true;
     bombAim.x = p.x;
@@ -1700,6 +1990,11 @@ canvas.addEventListener("pointerup", (event) => {
       return;
     }
   }
+  if (removeRun.mode && screen === "play") {
+    aiming = false;
+    applyRemoveResult(removeTap(removeRun, bodyAt(p.x, p.y), removeContext()));
+    return;
+  }
   if (aiming && screen === "play") {
     aiming = false;
     targetX = p.x;
@@ -1715,13 +2010,15 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key === " " || event.key === "ArrowDown") {
     event.preventDefault();
-    if (screen === "play" && bombAim) {
+    if (screen === "play" && removeRun.mode) applyRemoveResult(confirmRemove(removeRun));
+    else if (screen === "play" && bombAim) {
       const pos = fx.aim ? fx.bombAimRelease() : null;
       placeBomb(pos ? pos.x : bombAim.x, pos ? pos.y : bombAim.y);
     }
     else if (screen === "play") releaseHeld();
     else if (screen === "home") onPlay();
-  } else if (event.key === "Escape" && screen === "play") onPause();
+  } else if (event.key === "Escape" && screen === "play" && removeRun.mode) applyRemoveResult(cancelRemove(removeRun));
+  else if (event.key === "Escape" && screen === "play") onPause();
   else if (event.key === "Escape" && screen === "menu") onResume();
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
@@ -1758,6 +2055,75 @@ function pickQuality(sdk) {
   if (type === "mobile" || type === "tablet") return "medium";
   const touch = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
   return touch ? "medium" : "high";
+}
+function syncV7Config(v7) {
+  if (!v7 || !v7.params) return;
+  const bomb = v7.params.bomb;
+  bomb.radius_px = TUNING.bomb.radiusPx;
+  bomb.destroy_max_tier = TUNING.bomb.removeMaxTier;
+  bomb.max_destroy = TUNING.bomb.pointsCap;
+  bomb.points_each = TUNING.bomb.pointsPerJelly;
+  const turns = {};
+  const coins = {};
+  for (const tier of TUNING.quest.tiers) {
+    turns[String(tier)] = tier + TUNING.quest.turnsPlus;
+    coins[String(tier)] = TUNING.quest.coinsFromTier2[tier - 2];
+  }
+  v7.params.quest.turns_by_tier = turns;
+  v7.params.quest.coins_by_tier = coins;
+  v7.params.quest.last_turn_threshold = TUNING.quest.lastTurnAt;
+  if (v7.effects && v7.effects.bomb_destroy) {
+    v7.effects.bomb_destroy.stagger_ms = TUNING.fx.bomb_destroy.staggerMs;
+    v7.effects.bomb_destroy.duration_ms = TUNING.fx.bomb_destroy.durationMs;
+    v7.effects.bomb_destroy.hit_stop_ms = 60;
+  }
+  v7.params.remove.price_coins = TUNING.remove.price;
+  v7.params.remove.per_run_limit = TUNING.remove.maxPerRun;
+}
+function installV7() {
+  if (!window.JuiceV7 || !window.ANIM_V7_CONFIG) return;
+  syncV7Config(window.ANIM_V7_CONFIG);
+  const v7 = window.JuiceV7.install(fx, window.ANIM_V7_CONFIG);
+  if (v7) v7.drawBombZone = drawBombZone;
+  if (window.__v7Atlas && v7 && v7.setAtlas) v7.setAtlas(window.__v7Atlas.json, window.__v7Atlas.img);
+  if (sim && v7 && v7.setBoard) v7.setBoard(sim.bodies);
+  const prevTargets = fx.bombClearTargets;
+  fx.bombClearTargets = function (x, y, jellies, R, maxTier) {
+    const out = prevTargets ? prevTargets.call(fx, x, y, jellies, R, maxTier) : [];
+    const cap = BALANCE.explosion.hitScoreCap;
+    if (!out || out.length <= cap) return out;
+    out.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+    return out.slice(0, cap);
+  };
+  const prevClear = fx.bombClear;
+  fx.bombClear = function (x, y, list, o) {
+    if (!fx.bombDestroy || !list || !list.length) return prevClear.call(fx, x, y, list, o);
+    const each = BALANCE.explosion.hitScorePerJelly;
+    const cap = BALANCE.explosion.hitScoreCap;
+    let scored = 0;
+    const ranked = list.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, cap);
+    for (const j of ranked) {
+      j.busy = true;
+      j.frozen = true;
+      j.vx = 0;
+      j.vy = 0;
+      j.vr = 0;
+    }
+    fx.bombDestroy(ranked, {
+      x, y,
+      preFiltered: true,
+      radius: BOMB_BLAST_RADIUS,
+      maxCount: ranked.length,
+      pointsEach: each,
+      totalPoints: ranked.length * each,
+      onDestroyStart(j) {
+        if (scored < cap) { score += each; scored += 1; }
+        if (o && o.onClearStart) o.onClearStart(j);
+      },
+      onDestroyDone(j) { if (o && o.onClearDone) o.onClearDone(j); },
+    });
+    return ranked.length;
+  };
 }
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -1799,7 +2165,7 @@ async function boot() {
   let radii = null;
   let atlasJson = null;
   try {
-    const [r, a, art, bp, bl, goJson, preJson, homeJson] = await Promise.all([
+    const [r, a, art, bp, bl, goJson, preJson, homeJson, v7json, v7img] = await Promise.all([
       fetch("design/jelly_radii.json").then((res) => res.json()),
       fetch("design/atlas/atlas.json").then((res) => res.json()),
       window.JELLY_ART ? Juice.loadArt(window.JELLY_ART, window.JELLY_PARTS) : Promise.resolve(null),
@@ -1808,6 +2174,8 @@ async function boot() {
       fetch("design/mocks/gameover_layout.json").then((res) => res.json()),
       fetch("design/mocks/prerun_layout.json").then((res) => res.json()),
       fetch("design/mocks/start_layout.json").then((res) => res.json()).catch(() => null),
+      fetch("design/v7/atlas_v7.json").then((res) => res.json()).catch(() => null),
+      loadImage("design/v7/atlas_v7.webp").catch(() => null),
     ]);
     radii = r;
     atlasJson = a;
@@ -1818,6 +2186,13 @@ async function boot() {
     bgPortrait = bp;
     bgLandscape = bl;
     if (art && art.pages) uiAtlas = { frames: atlasJson.frames, pages: art.pages };
+    if (uiAtlas && v7json && v7json.frames && v7img) {
+      uiAtlas.pages["atlas_v7.webp"] = v7img;
+      for (const name of Object.keys(v7json.frames)) {
+        uiAtlas.frames[name] = Object.assign({ page: "atlas_v7.webp" }, v7json.frames[name]);
+      }
+      window.__v7Atlas = { json: v7json, img: v7img };
+    }
   } catch (e) {
     window.__artLoaded = null;
   }
@@ -1844,6 +2219,8 @@ async function boot() {
     },
   });
   fxBox.fx = fx;
+  fx.tune = TUNING;
+  installV7();
   syncLangFace();
   if (window.__artLoaded && window.__artLoaded.P) fx.setUI(window.__artLoaded.P, window.__artLoaded.pages);
   fx.hud.coinX = 300;
@@ -1916,6 +2293,62 @@ window.__JTM = {
   },
   giveBomb(n) { save.bombs = clampBombStock((save.bombs | 0) + (n || 1), SHOP.playBombMax); writeSave(save); },
   armBomb() { onArmBomb(); },
+  primeQuest() {
+    if (screen !== "play") startRound();
+    held = null;
+    const a = makeVisual(3, 120, 460, false);
+    const b = makeVisual(3, 230, 460, false);
+    a.frozen = true;
+    b.frozen = true;
+    a.vx = 0;
+    a.vy = 0;
+    b.vx = 0;
+    b.vy = 0;
+    pushBody(a);
+    pushBody(b);
+    startQuest(questRun, a, TUNING);
+    if (fx.v7 && fx.v7.setBoard) fx.v7.setBoard(sim.bodies);
+    if (fx.questStart) fx.questStart(a, questRun.active.turns);
+    return questRun.active ? questRun.active.turns : 0;
+  },
+  primeQuestTurns(turns) {
+    const left = this.primeQuest();
+    const body = sim && questRun.active ? sim.bodies.find((b) => b.id === questRun.active.id) : null;
+    while (questRun.active && questRun.active.turns > turns) {
+      onQuestDrop(questRun, playSec, TUNING);
+      if (questRun.active && questRun.active.turns > 0 && fx.questTick) fx.questTick(questRun.active.turns, body);
+    }
+    return questRun.active ? questRun.active.turns : left;
+  },
+  primeRemove() {
+    if (screen !== "play") startRound();
+    held = null;
+    const j = makeVisual(4, 180, 420, false);
+    j.frozen = true;
+    j.vx = 0;
+    j.vy = 0;
+    pushBody(j);
+    enterRemove("coin");
+    removeRun.selectedId = j.id;
+    if (fx.removeSelect) fx.removeSelect(j);
+    return true;
+  },
+  questBadge() {
+    const b = fx && fx.questBadge && fx.questBadge();
+    if (!b || !b.on) return null;
+    return { side: b.side, x: b.x, y: b.y, r: b.r, turns: b.num };
+  },
+  primeDenied() {
+    if (screen !== "play") startRound();
+    const king = makeVisual(8, 180, 460, false);
+    king.frozen = true;
+    king.vx = 0;
+    king.vy = 0;
+    pushBody(king);
+    if (!removeRun.mode) enterRemove("coin");
+    showRemoveDenied(king);
+    return true;
+  },
   placeBomb(x, y) {
     if (!bombAim) bombAim = { x: x, y: y };
     placeBomb(x, y);
@@ -1945,6 +2378,8 @@ window.__JTM = {
       hintA,
       hintBox: lastHint,
       bombAim: bombAim ? { x: bombAim.x, y: bombAim.y } : null,
+      quest: questRun.active ? { tier: questRun.active.tier, turns: questRun.active.turns } : null,
+      remove: removeRun.mode ? { selected: removeRun.selectedId != null } : null,
       merges: fx ? fx.mergeCount : 0,
       combo: fx ? fx.combo.n : 0,
       comboLive: !!(fx && fx.popups && fx.popups.some((p) => p.combo && p.age < p.dur * 0.85)),

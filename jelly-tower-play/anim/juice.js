@@ -387,6 +387,7 @@
     if (sc <= 0.001) return;
     var sa = sq ? sq.angle : 0, al = sq ? sq.along : 1, ac = sq ? sq.across : 1, d = (sp.r + sp.pad), baked = !!sp.baked, dy = sp.dy || 0;
     ctx.save(); ctx.setTransform(k, 0, 0, k, ox + (j.x + (j.jx || 0)) * k, oy + (j.y + (j.jy || 0)) * k);
+    if (j.rot) ctx.rotate(j.rot);
     if (j.alpha !== undefined) ctx.globalAlpha = j.alpha;
     ctx.rotate(sa); ctx.scale(al, ac); ctx.rotate(-sa);
     if (baked && j.face && j.face.pose && j.face.pose.tremble) ctx.translate(j.face.tx, j.face.ty);
@@ -688,15 +689,18 @@
       var order = list.map(function (j) { return { j: j, d: Math.hypot(j.x - x, j.y - y) }; }).sort(function (a, b) { return a.d - b.d; });
       var PF = C.puff, PP = C.popup, per = clamp(Math.round(PF.budget_total / n), PF.per_jelly[0], PF.per_jelly[1]), tinyMax = Math.min(PP.max_individual, Math.max(0, fx.q.popups_max - 1));
       if (o.totalPoints) { var TP = C.total_popup; fx.popup('+' + fmt0(o.totalPoints), x, y - 30, TP.font_px, TP.color, { dur: TP.duration_ms, rise: TP.rise_px, peak: TP.peak, scaleMs: 160, ease: 'easeOutCubic' }); }
+      var BD = (fx.tune && fx.tune.fx && fx.tune.fx.bomb_destroy) || { staggerMs: 40, durationMs: 280 };
+      var upMs = Math.max(40, Math.round(BD.durationMs * 0.28)), downMs = Math.max(40, BD.durationMs - upMs);
       order.forEach(function (it, i) {
-        var j = it.j, ring = Math.min(Math.floor(it.d / C.ring_px), C.max_ring), px = j.x, py = j.y, T = cfg.tierList[j.tier - 1].colors;
+        var j = it.j, px = j.x, py = j.y, T = cfg.tierList[j.tier - 1].colors, delay = i * BD.staggerMs;
         j.clearing = true; fx.clearing.push(j); if (o.onClearStart) o.onClearStart(j);
-        fx.tw.add({ delay: ring * C.stagger_ms_per_ring, dur: C.up_ms, real: true, ease: C.up_ease, update: function (e) { j.scale = lerp(1, C.up_scale, e); j.ex = lerp(1, C.squash_up.ex, e); j.ey = lerp(1, C.squash_up.ey, e); },
+        fx.tw.add({ delay: delay, dur: 0, real: true, done: function () { fx.emit('bomb_destroy', { index: i, tier: j.tier }); } });
+        fx.tw.add({ delay: delay, dur: upMs, real: true, ease: C.up_ease, update: function (e) { j.scale = lerp(1, C.up_scale, e); j.ex = lerp(1, C.squash_up.ex, e); j.ey = lerp(1, C.squash_up.ey, e); },
           done: function () {
             if (j.face) j.face.set(C.face, 300);
             fx.burst({ x: px, y: py, count: per, speed: PF.speed_px_s, life: PF.life_ms, size: PF.size_px, colors: [T.base, T.light], shapes: ['blob'], grav: PF.gravity_px_s2, drag: PF.drag });
             var pts = typeof o.pointsEach === 'function' ? o.pointsEach(j) : o.pointsEach; if (pts && i < tinyMax) fx.popup('+' + fmt0(pts), px, py - j.r * 0.5, PP.font_px, PP.color, { dur: PP.duration_ms, rise: PP.rise_px, peak: 1.1, scaleMs: 70, ease: 'easeOutCubic' });
-            fx.tw.add({ dur: C.down_ms, real: true, ease: C.down_ease, update: function (e) { j.scale = lerp(C.up_scale, 0, e); j.ex = lerp(C.squash_up.ex, C.squash_down.ex, e); j.ey = lerp(C.squash_up.ey, C.squash_down.ey, e); },
+            fx.tw.add({ dur: downMs, real: true, ease: C.down_ease, update: function (e) { j.scale = lerp(C.up_scale, 0, e); j.ex = lerp(C.squash_up.ex, C.squash_down.ex, e); j.ey = lerp(C.squash_up.ey, C.squash_down.ey, e); },
               done: function () { j.scale = 0; j.ex = j.ey = 1; var k = fx.clearing.indexOf(j); if (k >= 0) fx.clearing.splice(k, 1); if (o.onClearDone) o.onClearDone(j); } });
           } });
       });
@@ -706,6 +710,7 @@
     function drawAim(ctx, v) {
       var a = fx.aim, A = BM.aim; if (!a || a.a < 0.01) return; var pulse = 1 + A.pulse_amp * Math.sin(a.t / 1000 * TAU * A.pulse_hz), R = a.R || E.explosion.burst.blast_radius_px, q = uimg(A.art);
       setV(ctx, v); ctx.translate(a.x, a.y); ctx.globalAlpha = a.a;
+      if (fx.v7 && fx.v7.drawBombZone) fx.v7.drawBombZone(ctx, a, pulse, R);
       if (A.blast_preview && !q) { ctx.save(); ctx.globalAlpha = a.a * A.blast_preview.alpha; ctx.setLineDash(A.blast_preview.dash_px); ctx.lineDashOffset = -a.t * 0.02; ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, R * (0.97 + 0.03 * pulse), 0, TAU); ctx.stroke(); ctx.strokeStyle = '#FF8A1F'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); }
       var s = a.s;
       if (q) { var po = uimg(A.parts.outer), pi = uimg(A.parts.inner), pd = uimg(A.parts.dot);
@@ -768,7 +773,7 @@
     }
     fx.goHit = function (x, y) {
       var go = fx.go; if (!go || !go.A || !go.ready) return null; var K = heroKeys(go.mode), lay = HC.layout[go.mode];
-      for (var i = 0; i < 2; i++) { if (go.rewarded === false && (K.ids[i] === 'continue' || K.ids[i] === 'coin')) continue; var f = fx.ui.P.frames[(i ? K.s : K.p) + '_n'], sc = i ? lay.secondary_scale : lay.primary_scale, cy = i ? lay.secondary_y : lay.primary_y, w = f.w / 4 * sc + 6, h = f.h / 4 * sc + 6; if (Math.abs(x - 180) <= w && Math.abs(y - cy) <= h) return { idx: i, id: K.ids[i] }; }
+      for (var i = 0; i < 2; i++) { if (K.ids[i] === 'coin') continue; if (go.rewarded === false && K.ids[i] === 'continue') continue; var f = fx.ui.P.frames[(i ? K.s : K.p) + '_n'], sc = i ? lay.secondary_scale : lay.primary_scale, cy = i ? lay.secondary_y : lay.primary_y, w = f.w / 4 * sc + 6, h = f.h / 4 * sc + 6; if (Math.abs(x - 180) <= w && Math.abs(y - cy) <= h) return { idx: i, id: K.ids[i] }; }
       return null;
     };
     fx.goPress = function (idx) { var b = fx.go && fx.go.btn[idx]; if (!b) return; b.down = true; fx.tw.to(b, { press: HC.buttons.press.scale }, HC.buttons.press.ms, { ease: 'easeOutQuad', real: true }); fx.emit('button_press'); };
@@ -824,7 +829,7 @@
       }
       // 버튼 2개 (+ 뱃지)
       for (i = 0; i < 2; i++) {
-        if (go.rewarded === false && (K.ids[i] === 'continue' || K.ids[i] === 'coin')) continue;
+        if (K.ids[i] === 'coin') continue; if (go.rewarded === false && K.ids[i] === 'continue') continue;
         var b = go.btn[i]; if (b.s < 0.01) continue; var key = i ? K.s : K.p, kq = uimg(key + (b.down ? '_p' : '_n')), sc = (i ? lay.secondary_scale : lay.primary_scale) * b.s * b.press, by = i ? lay.secondary_y : lay.primary_y;
         if (i === 0 && go.mode !== 'nocontinue' && go.ready) sc *= 1 + HC.buttons.pulse.amp * clamp((go.t - HC.buttons.ready_ms) / HC.buttons.pulse.ramp_ms, 0, 1) * Math.sin(go.t / 1000 * TAU * HC.buttons.pulse.hz);
         ctx.save(); ctx.globalAlpha = b.a; ctx.translate(180, by); ctx.scale(sc, sc); drawFrame(ctx, kq, 0, 0, 1, 1); frameLabel(ctx, kq, LB[i ? K.st : K.pt], b.down, '#fff', NAVY, 0.78, { extR: (HC.buttons.label_ext_right_px || {})[key], maxPx: (HC.buttons.label_max_px || {})[key] });

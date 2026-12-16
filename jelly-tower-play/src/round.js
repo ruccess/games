@@ -16,10 +16,16 @@ export function settleRoundCoins(run, due) {
   return coins;
 }
 
-/** Score for one jelly a purchased bomb removes: half that tier's merge score, rounded down. */
-export function clearPoints(balance, tier) {
-  const table = (balance && balance.mergeScore) || [];
-  return Math.floor((table[tier - 1] || 0) / 2);
+/**
+ * Score for one jelly a purchased bomb removes.
+ * Flat points from tuning, and nothing once `alreadyCleared` reaches the cap.
+ * The tier is unused: a bomb is not a merge.
+ */
+export function clearPoints(balance, tier, alreadyCleared) {
+  const cap = balance && balance.explosion ? balance.explosion.hitScoreCap : 0;
+  const each = balance && balance.explosion ? balance.explosion.hitScorePerJelly : 0;
+  if ((alreadyCleared || 0) >= cap) return 0;
+  return each;
 }
 
 export function bombsAtCap(bombs, max) {

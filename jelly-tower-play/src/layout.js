@@ -25,6 +25,42 @@ export function placeBoard(viewW, viewH) {
   };
 }
 
+/** Fit the board in the visible box left after the notch and the system toolbar. */
+export function placeBoardIn(viewW, viewH, insets) {
+  const pad = insets || {};
+  const left = Math.max(0, Number(pad.left) || 0);
+  const right = Math.max(0, Number(pad.right) || 0);
+  const top = Math.max(0, Number(pad.top) || 0);
+  const bottom = Math.max(0, Number(pad.bottom) || 0);
+  const innerW = Math.max(1, (Number(viewW) || 1) - left - right);
+  const innerH = Math.max(1, (Number(viewH) || 1) - top - bottom);
+  const placed = placeBoard(innerW, innerH);
+  return {
+    scale: placed.scale,
+    boardX: placed.boardX + left,
+    boardY: placed.boardY + top,
+    boardW: placed.boardW,
+    boardH: placed.boardH,
+    viewW: Number(viewW) || 1,
+    viewH: Number(viewH) || 1,
+    safe: { left, right, top, bottom },
+  };
+}
+
+/**
+ * Backing-store size. Low quality stays at 1x. Every other quality uses the
+ * device pixel ratio, capped at 3, so a 2.625–3x phone is not painted at 1.5x.
+ */
+export function canvasBacking(cssW, cssH, deviceDpr, quality) {
+  const device = deviceDpr > 0 ? deviceDpr : 1;
+  const dpr = quality === "low" ? Math.min(device, 1) : Math.min(device, 3);
+  return {
+    dpr,
+    w: Math.max(1, Math.round((Number(cssW) || 1) * dpr)),
+    h: Math.max(1, Math.round((Number(cssH) || 1) * dpr)),
+  };
+}
+
 /** In-game HUD, logical pixels. The next preview stays top-right on every viewport. */
 export const HUD_SCORE = { x: 50, y: 8, w: 100, h: 46 };
 export const HUD_NEXT = { x: 286, y: 2, w: 70, h: 44 };

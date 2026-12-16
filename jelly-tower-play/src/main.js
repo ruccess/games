@@ -12,7 +12,7 @@ import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
-import { coinFlyTarget, placeBoard, playHudLayout } from "./layout.js";
+import { canvasBacking, coinFlyTarget, placeBoardIn, playHudLayout } from "./layout.js";
 import { BOMB_CHIP, drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
@@ -99,6 +99,9 @@ let inputLocked = false;
 let unlockAt = 0;
 let gp = false;
 let view = { k: 1, ox: 0, oy: 0, W: 360, H: 640, scale: 1, boardX: 0, boardY: 0, cssW: 1280, cssH: 720 };
+let viewInfo = { scale: 1, boardX: 0, boardY: 0, cssW: 1280, cssH: 720, dpr: 1, safe: { left: 0, right: 0, top: 0, bottom: 0 } };
+let logoDraw = null;
+let overflow = [];
 let frameTimes = [];
 let frameCount = 0;
 let lastTs = 0;
@@ -1068,6 +1071,7 @@ function ink(text, x, y, size, fill, maxW, face) {
       px -= 1;
       ctx.font = faceFont(px, face);
     }
+    if (ctx.measureText(text).width > maxW + 0.5) overflow.push(text);
   }
   ctx.lineJoin = "round";
   ctx.lineWidth = Math.max(2, px * 0.12);
@@ -1252,6 +1256,7 @@ function drawHint() {
   ctx.font = font(15);
   const tw = ctx.measureText(text).width;
   const w = Math.min(230, tw + 28);
+  if (tw > w - 16) overflow.push(text);
   const h = 24;
   const x = 148 - w / 2;
   const y = 96;
@@ -1384,6 +1389,7 @@ function drawRemoveChrome() {
   const kind = blocked ? "blocked" : selected ? "again" : "pick";
   const text = blocked ? t(lang, "removeNo") : selected ? t(lang, "removeAgain") : t(lang, "removeHint");
   removeBanner = drawRemoveHint(ctx, text, kind, font);
+  if (removeBanner && removeBanner.textW > removeBanner.w - 24) overflow.push(text);
   drawRemoveActions(ctx, uiAtlas, selected);
   if (selected) {
     hit("removeConfirm", 214 - 27, 166 - 27, 54, 54);
@@ -1401,19 +1407,18 @@ function drawWordmark(key, box) {
     ink("Merge", 180, box[1] + box[3] - 18, 30, "#fff", box[2]);
     return;
   }
-  const inset = key === "logo_ko" ? { l: 0, t: 23, r: 1, b: 34 } : { l: 0, t: 34, r: 19, b: 45 };
+  // Transparent margin around the rebuilt wordmark, so the ink fills the slot
+  // and the full frame — including that margin — is what gets drawn.
+  const inset = key === "logo_ko" ? { l: 6, t: 35, r: 6, b: 36 } : { l: 6, t: 38, r: 6, b: 39 };
   const inkW = frame.w - inset.l - inset.r;
   const inkH = frame.h - inset.t - inset.b;
   const scale = Math.min(box[2] / inkW, box[3] / inkH);
-  drawFrameRect(
-    ctx,
-    uiAtlas,
-    key,
-    box[0] + (box[2] - inkW * scale) / 2 - inset.l * scale,
-    box[1] + (box[3] - inkH * scale) / 2 - inset.t * scale,
-    frame.w * scale,
-    frame.h * scale,
-  );
+  const dx = box[0] + (box[2] - inkW * scale) / 2 - inset.l * scale;
+  const dy = box[1] + (box[3] - inkH * scale) / 2 - inset.t * scale;
+  const dw = frame.w * scale;
+  const dh = frame.h * scale;
+  drawFrameRect(ctx, uiAtlas, key, dx, dy, dw, dh);
+  logoDraw = { key, x: dx, y: dy, w: dw, h: dh, sw: frame.w, sh: frame.h, fullFrame: true };
 }
 function drawHomeMascot(tier, x, top, scale) {
   const row = model.tiers[tier - 1];
@@ -1735,6 +1740,17 @@ function visibleBox() {
   return { w, h, x: vv ? vv.offsetLeft || 0 : 0, y: vv ? vv.offsetTop || 0 : 0 };
 }
 
+function readInsets() {
+  const el = document.getElementById("safe-insets");
+  if (!el) return { top: 0, right: 0, bottom: 0, left: 0 };
+  const s = getComputedStyle(el);
+  const n = (v) => {
+    const x = parseFloat(v);
+    return x > 0 ? x : 0;
+  };
+  return { top: n(s.paddingTop), right: n(s.paddingRight), bottom: n(s.paddingBottom), left: n(s.paddingLeft) };
+}
+
 function pinCanvas(box) {
   const style = canvas.style;
   style.position = "fixed";
@@ -1747,14 +1763,17 @@ function pinCanvas(box) {
 
 function render() {
   hits = [];
+  overflow = [];
+  logoDraw = null;
   const box = visibleBox();
   pinCanvas(box);
   const rect = canvas.getBoundingClientRect();
   const cssW = rect.width > 0 ? rect.width : box.w;
   const cssH = rect.height > 0 ? rect.height : box.h;
-  const dpr = Math.min(window.devicePixelRatio || 1, fx.q.dpr_cap || 2);
-  const pw = Math.max(1, Math.round(cssW * dpr));
-  const ph = Math.max(1, Math.round(cssH * dpr));
+  const backing = canvasBacking(cssW, cssH, window.devicePixelRatio, fx && fx.quality);
+  const dpr = backing.dpr;
+  const pw = backing.w;
+  const ph = backing.h;
   if (canvas.width !== pw || canvas.height !== ph) {
     canvas.width = pw;
     canvas.height = ph;
@@ -1762,7 +1781,16 @@ function render() {
   }
   view.cssW = cssW;
   view.cssH = cssH;
-  const placed = placeBoard(cssW, cssH);
+  const placed = placeBoardIn(cssW, cssH, readInsets());
+  viewInfo = {
+    scale: placed.scale,
+    boardX: placed.boardX,
+    boardY: placed.boardY,
+    cssW,
+    cssH,
+    dpr,
+    safe: placed.safe,
+  };
   const ratio = cssW > 0 ? canvas.width / cssW : dpr;
   const { scale, boardX, boardY } = placed;
   const zoom = fx.zoom.s || 1;
@@ -2393,6 +2421,9 @@ window.__JTM = {
       hintA,
       hintBox: lastHint,
       removeBanner,
+      logo: logoDraw,
+      overflow: overflow.slice(),
+      view: viewInfo,
       questFailed: run ? run.questFailed || 0 : 0,
       bombAim: bombAim ? { x: bombAim.x, y: bombAim.y } : null,
       quest: questRun.active ? { tier: questRun.active.tier, turns: questRun.active.turns } : null,

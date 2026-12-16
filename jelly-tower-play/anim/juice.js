@@ -771,15 +771,20 @@
       fx.tw.add({ dur: Hh.ms, ease: Hh.ease, update: function (e, k) { go.scorePulse = k < 0.5 ? lerp(Hh.pulse[0], Hh.pulse[1], Easing.easeOutQuad(k / 0.5)) : lerp(Hh.pulse[1], Hh.pulse[2], Easing.easeOutBack((k - 0.5) / 0.5)); }, done: function () { go.scorePulse = 1; } });
       fx.burst({ x: 180, y: lay.score_y, count: Hh.sparkles, speed: [80, 200], life: [400, 700], size: [9, 0], colors: [cfg.palette.gold, '#ffffff'], shapes: ['star'], add: false });
     }
+    // 광고 꺼짐(rewarded===false)으로 버튼 하나가 숨으면 남은 버튼을 두 자리의 가운데로 모은다
+    function goHidden(go, K, i) { return go.rewarded === false && (K.ids[i] === 'continue' || K.ids[i] === 'coin'); }
+    function goBtnY(go, K, lay, i) { var y0 = lay.primary_y, y1 = lay.secondary_y; if (goHidden(go, K, 0) !== goHidden(go, K, 1)) return (y0 + y1) / 2; return i ? y1 : y0; }
     fx.goHit = function (x, y) {
       var go = fx.go; if (!go || !go.A || !go.ready) return null; var K = heroKeys(go.mode), lay = HC.layout[go.mode];
-      for (var i = 0; i < 2; i++) { if (K.ids[i] === 'coin') continue; if (go.rewarded === false && K.ids[i] === 'continue') continue; var f = fx.ui.P.frames[(i ? K.s : K.p) + '_n'], sc = i ? lay.secondary_scale : lay.primary_scale, cy = i ? lay.secondary_y : lay.primary_y, w = f.w / 4 * sc + 6, h = f.h / 4 * sc + 6; if (Math.abs(x - 180) <= w && Math.abs(y - cy) <= h) return { idx: i, id: K.ids[i] }; }
+      for (var i = 0; i < 2; i++) { if (K.ids[i] === 'coin') continue; if (go.rewarded === false && K.ids[i] === 'continue') continue; var f = fx.ui.P.frames[(i ? K.s : K.p) + '_n'], sc = i ? lay.secondary_scale : lay.primary_scale, cy = goBtnY(go, K, lay, i), w = f.w / 4 * sc + 6, h = f.h / 4 * sc + 6; if (Math.abs(x - 180) <= w && Math.abs(y - cy) <= h) return { idx: i, id: K.ids[i] }; }
       return null;
     };
     fx.goPress = function (idx) { var b = fx.go && fx.go.btn[idx]; if (!b) return; b.down = true; fx.tw.to(b, { press: HC.buttons.press.scale }, HC.buttons.press.ms, { ease: 'easeOutQuad', real: true }); fx.emit('button_press'); };
     fx.goRelease = function (idx) { var b = fx.go && fx.go.btn[idx]; if (!b) return; b.down = false; fx.tw.to(b, { press: 1 }, HC.buttons.release.ms, { ease: HC.buttons.release.ease, back: 1.7, real: true }); };
   // ---- 런 시작 전 폭탄 제안 카드(prerun_offer_show): 카드 팝 + 버튼 2개 순차 팝 + 눌림(70ms)
     var PR = E.prerun; fx.pre = null;
+    function preHidden(pr, i) { return pr.rewarded === false && PR.buttons.ids[i] === 'bomb_ad'; }
+    function preBtnY(pr, i) { var Y = PR.buttons.y; if (preHidden(pr, 0) !== preHidden(pr, 1)) return (Y[0] + Y[1]) / 2; return Y[i]; }
     fx.prerunOffer = function (o) {
       o = o || {}; var P = PR, pr = fx.pre = { t: 0, card: { s: P.card.scale_from, a: 0 }, btn: [{ s: 0, a: 0, press: 1, down: false }, { s: 0, a: 0, press: 1, down: false }], ready: false, lb: o.labels || P.labels };
       fx.emit('prerun_offer_show');
@@ -790,7 +795,7 @@
     fx.prerunHide = function () { var pr = fx.pre; if (!pr) return; fx.tw.to(pr.card, { s: 0.9, a: 0 }, 150, { ease: 'easeInQuad', real: true, done: function () { if (fx.pre === pr) fx.pre = null; } }); pr.ready = false; };
     fx.prerunHit = function (x, y) {
       var pr = fx.pre; if (!pr || !pr.ready) return null; var P = PR;
-      for (var i = 0; i < 2; i++) { if (pr.rewarded === false && P.buttons.ids[i] === 'bomb_ad') continue; var f = fx.ui.P.frames[P.buttons.keys[i] + '_n'], w = f.w / 4 * P.buttons.scale + 6, h = f.h / 4 * P.buttons.scale + 6; if (Math.abs(x - 180) <= w && Math.abs(y - P.buttons.y[i]) <= h) return { idx: i, id: P.buttons.ids[i] }; }
+      for (var i = 0; i < 2; i++) { if (pr.rewarded === false && P.buttons.ids[i] === 'bomb_ad') continue; var f = fx.ui.P.frames[P.buttons.keys[i] + '_n'], w = f.w / 4 * P.buttons.scale + 6, h = f.h / 4 * P.buttons.scale + 6; if (Math.abs(x - 180) <= w && Math.abs(y - preBtnY(pr, i)) <= h) return { idx: i, id: P.buttons.ids[i] }; }
       return null;
     };
     fx.prerunPress = function (idx) { var b = fx.pre && fx.pre.btn[idx]; if (!b) return; b.down = true; fx.tw.to(b, { press: HC.buttons.press.scale }, HC.buttons.press.ms, { ease: 'easeOutQuad', real: true }); fx.emit('button_press'); };
@@ -802,7 +807,7 @@
       if (pr.decorate) pr.decorate(ctx);
       var full = !!pr.bombFull;
       for (var i = 0; i < 2; i++) { if (pr.rewarded === false && P.buttons.ids[i] === 'bomb_ad') continue; var b = pr.btn[i]; if (b.s < 0.01) continue; var kq = uimg(P.buttons.keys[i] + (!full && b.down ? '_p' : '_n')); if (!kq) continue; var sc = P.buttons.scale * b.s * (full ? 1 : b.press), lo = P.buttons.label[i];
-        ctx.save(); ctx.globalAlpha = b.a * (full ? 0.42 : 1); ctx.translate(180, P.buttons.y[i]); ctx.scale(sc, sc); drawFrame(ctx, kq, 0, 0, 1, 1); frameLabel(ctx, kq, pr.lb[i ? 'coin' : 'ad'], b.down && !full, '#fff', NAVY, 0.78, { maxPx: lo && lo.maxPx }); ctx.restore(); }
+        ctx.save(); ctx.globalAlpha = b.a * (full ? 0.42 : 1); ctx.translate(180, preBtnY(pr, i)); ctx.scale(sc, sc); drawFrame(ctx, kq, 0, 0, 1, 1); frameLabel(ctx, kq, pr.lb[i ? 'coin' : 'ad'], b.down && !full, '#fff', NAVY, 0.78, { maxPx: lo && lo.maxPx }); ctx.restore(); }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
     fx.drawGameOverArt = function (ctx, v) {
@@ -830,7 +835,7 @@
       // 버튼 2개 (+ 뱃지)
       for (i = 0; i < 2; i++) {
         if (K.ids[i] === 'coin') continue; if (go.rewarded === false && K.ids[i] === 'continue') continue;
-        var b = go.btn[i]; if (b.s < 0.01) continue; var key = i ? K.s : K.p, kq = uimg(key + (b.down ? '_p' : '_n')), sc = (i ? lay.secondary_scale : lay.primary_scale) * b.s * b.press, by = i ? lay.secondary_y : lay.primary_y;
+        var b = go.btn[i]; if (b.s < 0.01) continue; var key = i ? K.s : K.p, kq = uimg(key + (b.down ? '_p' : '_n')), sc = (i ? lay.secondary_scale : lay.primary_scale) * b.s * b.press, by = goBtnY(go, K, lay, i);
         if (i === 0 && go.mode !== 'nocontinue' && go.ready) sc *= 1 + HC.buttons.pulse.amp * clamp((go.t - HC.buttons.ready_ms) / HC.buttons.pulse.ramp_ms, 0, 1) * Math.sin(go.t / 1000 * TAU * HC.buttons.pulse.hz);
         ctx.save(); ctx.globalAlpha = b.a; ctx.translate(180, by); ctx.scale(sc, sc); drawFrame(ctx, kq, 0, 0, 1, 1); frameLabel(ctx, kq, LB[i ? K.st : K.pt], b.down, '#fff', NAVY, 0.78, { extR: (HC.buttons.label_ext_right_px || {})[key], maxPx: (HC.buttons.label_max_px || {})[key] });
         if (i === 0 && lay.badge && go.badge.s > 0.01 && (q = uimg(go.mode === 'continue' || nb ? 'ui_badge_count' : 'ui_badge_count_off'))) { ctx.save(); ctx.translate(lay.badge.dx, lay.badge.dy); ctx.scale(go.badge.s, go.badge.s); drawFrame(ctx, q, 0, 0, 1, 1); frameLabel(ctx, q, '1/1', false, '#fff', NAVY, 0.85); ctx.restore(); }

@@ -496,7 +496,6 @@
     V.drawJellyOverlays = function (ctx, v) {
       var k;
       for (k = 0; k < MAXD; k++) { drawBurstPop(ctx, v, destroys[k]); drawFlashOverlay(ctx, v, destroys[k]); }
-      drawBombMarkers(ctx, v);
       drawRemoveMode(ctx, v);
       for (k = 0; k < MAXDEN; k++) drawDeniedRing(ctx, v, denied[k]);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -649,7 +648,7 @@
     function markerArt(ctx, name, x, y, size, rot, alpha) {
       var f = aframe(name);
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.globalAlpha = alpha;
-      if (f) { var lw = f.logical[0]; ctx.drawImage(V.atlas.img, f.x, f.y, f.w, f.h, -lw * size / 32 / 2 * 1, -lw * size / 32 / 2, lw * size / 32, lw * size / 32); }
+      if (f) { var lw = f.logical[0] * (/^v7_marker_bomb_/.test(name) ? 64 / 47 : 1); ctx.drawImage(V.atlas.img, f.x, f.y, f.w, f.h, -lw * size / 32 / 2 * 1, -lw * size / 32 / 2, lw * size / 32, lw * size / 32); }
       else {  // 폴백
         var R = size / 2;
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, R + 1.8, 0, TAU); ctx.fill();
@@ -731,6 +730,8 @@
     }
     /** fx.drawWorld 뒤(파티클 위): 제거 구름, 퀘스트 배지 */
     V.drawFront = function (ctx, v) {
+      drawBombMarkers(ctx, v);   // 7b: 조준 영역(drawWorld) 위에 그려 잘리지 않게
+      ctx.globalAlpha = 1;
       var k;
       for (k = 0; k < MAXP; k++) drawPoofCloud(ctx, v, poofs[k]);
       for (k = 0; k < MAXB; k++) drawBadge(ctx, v, badges[k]);

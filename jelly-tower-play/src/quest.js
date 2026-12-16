@@ -53,6 +53,7 @@ export function eligibleQuestBodies(bodies, ctx) {
     if (ctx.activeId != null && b.id === ctx.activeId) continue;
     if (tooNearDanger(b, ctx.dangerY, q.dangerMarginPx)) continue;
     if (!isMergeable(b, bodies, ctx.upcoming, ctx.probs, q.lookaheadDrops)) continue;
+    if (!nearTop(b, bodies, q.target)) continue;
     out.push(b);
   }
   return out;
@@ -125,6 +126,30 @@ export function tickQuestExpire(state, playSec, tuning) {
   if (playSec < state.expireAtSec) return null;
   endQuest(state, tuning);
   return { event: "quest_fail", coins: 0 };
+}
+
+/** Target rule: nothing rests on it, and its top is within maxRowsFromTop rows of the pile top. */
+export function nearTop(b, bodies, cfg) {
+  if (!cfg) return true;
+  if (cfg.requireUncovered) {
+    for (const o of bodies) {
+      if (o === b || o.busy || o.clearing || o.falling) continue;
+      if (o.y >= b.y) continue;
+      const rr = o.r + b.r + 3;
+      const dx = o.x - b.x;
+      const dy = o.y - b.y;
+      if (dx * dx + dy * dy <= rr * rr) return false;
+    }
+  }
+  if (cfg.maxRowsFromTop > 0) {
+    let top = Infinity;
+    for (const o of bodies) {
+      if (o.busy || o.falling || o.explosive) continue;
+      top = Math.min(top, o.y - o.r);
+    }
+    if (b.y - b.r - top > cfg.maxRowsFromTop * (cfg.rowPx || 36)) return false;
+  }
+  return true;
 }
 
 function endQuest(state, tuning) {

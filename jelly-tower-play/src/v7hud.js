@@ -2,8 +2,27 @@
 
 import { drawFrameRect } from "./art.js";
 
-export const REMOVE_CHIP = { x: 308, y: 106.7, w: 46.8, h: 50.7 };
-export const BOMB_CHIP = { x: 308, y: 48, w: 46.8, h: 50.7 };
+const CHIP_FIT = 0.78;
+const CHIP_W = 60 * CHIP_FIT;
+const CHIP_H = 65 * CHIP_FIT;
+const PRICE_BADGE_W = 60 * 0.6 * CHIP_FIT;
+const PRICE_BADGE_CX = 104 * (CHIP_W / 120);
+const PRICE_BADGE_PAST = Math.max(0, PRICE_BADGE_CX + PRICE_BADGE_W / 2 - CHIP_W);
+const CHIP_GAP = 8;
+export const BOMB_CHIP = { x: 308, y: 48, w: CHIP_W, h: CHIP_H };
+// The 70 badge is anchored above the chip. Sharing the bomb's y puts that badge on the
+// landscape coin's lower-right corner, so this chip sits just low enough for the badge
+// to clear the widest landscape coin (capped at the 8px gap before the next slot).
+const LANDSCAPE_COIN_BOTTOM = 6 + 48 * (120 / 126);
+const BADGE_H = 42 * 0.6 * CHIP_FIT;
+const BADGE_TOP = 16 * (CHIP_H / 130) - BADGE_H / 2;
+const COIN_CLEAR = 2;
+export const REMOVE_CHIP = {
+  x: BOMB_CHIP.x - CHIP_GAP - PRICE_BADGE_PAST - CHIP_W,
+  y: Math.round((LANDSCAPE_COIN_BOTTOM - BADGE_TOP + COIN_CLEAR) * 10) / 10,
+  w: CHIP_W,
+  h: CHIP_H,
+};
 export const HINT_BANNER = { y: 104, h: 28, right: 300 };
 
 export function removeChipHit() {

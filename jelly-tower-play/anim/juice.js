@@ -596,6 +596,7 @@
 
     // ================================================================ 청1 UI 아트 기반 연출 (스테이지 3)
     var FONT = '"Jua","Fredoka","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+    function uiFont() { return fx.fontFamily || FONT; }
     var HC = E.gameover.hero, MX = E.max_clear, BM = E.bomb;
     /** 아틀라스 프레임 조회: 키 또는 키 배열(앞에서부터 폴백). 없으면 null */
     function uimg(keys) {
@@ -606,7 +607,7 @@
     fx.uimg = uimg;
     function drawFrame(ctx, q, x, y, sx, sy, bottom) { var f = q.f, w = f.w / 2, h = f.h / 2; ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy === undefined ? sx : sy); ctx.drawImage(q.img, f.x, f.y, f.w, f.h, -w / 2, bottom ? -h : -h / 2, w, h); ctx.restore(); }
     function textF(ctx, s, x, y, px, fill, stroke, weight, maxW) {
-      ctx.font = (weight || 800) + ' ' + px + 'px ' + FONT; if (maxW) { var mw = ctx.measureText(s).width; if (mw > maxW) { px = px * maxW / mw; ctx.font = (weight || 800) + ' ' + px + 'px ' + FONT; } }
+      ctx.font = (weight || 800) + ' ' + px + 'px ' + uiFont(); if (maxW) { var mw = ctx.measureText(s).width; if (mw > maxW) { px = px * maxW / mw; ctx.font = (weight || 800) + ' ' + px + 'px ' + uiFont(); } }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (stroke) { ctx.lineWidth = Math.max(3, px / 7); ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y);
     }
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -800,7 +801,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
     fx.drawGameOverArt = function (ctx, v) {
-      var go = fx.go, A = go.A, L = HC.layout, lay = L[go.mode], LB = HC.labels[go.lang] || HC.labels.ko, nb = go.mode === 'newbest', HN = HC.newbest, K = heroKeys(go.mode), i, q, f;
+      var go = fx.go, A = go.A, L = HC.layout, lay = L[go.mode], LB = go.lb || HC.labels[go.lang] || HC.labels.en, nb = go.mode === 'newbest', HN = HC.newbest, K = heroKeys(go.mode), i, q, f;
       if (!go.started) return; var cardW = L.card.w, cy = lay.y + lay.h / 2;
       setV(ctx, v);
       if (nb && A.rays.a > 0.01 && (q = uimg('ui_hs_burst'))) { ctx.save(); ctx.globalAlpha = A.rays.a * lerp(HN.rays.alpha[0], HN.rays.alpha[1], 0.5 + 0.5 * Math.sin(go.t / 1000 * TAU * HN.rays.pulse_hz)); ctx.translate(180, lay.burst_y); ctx.rotate(go.t / 1000 * HN.rays.rot_deg_s * Math.PI / 180); ctx.scale(A.rays.s * lay.burst_scale, A.rays.s * lay.burst_scale); var bf = q.f; ctx.drawImage(q.img, bf.x, bf.y, bf.w, bf.h, -bf.w / 4, -bf.h / 4, bf.w / 2, bf.h / 2); ctx.restore(); }
@@ -836,7 +837,7 @@
     // ---- 게임오버 / 신기록
     fx.gameOver = function (jellies, score, best, onDone, opts) {
       var G = E.gameover, n = jellies.length, isBest = score > best, st = Math.min(G.cascade.stagger_ms, G.cascade.max_total_ms / Math.max(1, n)), casc = st * n, partsLeft = G.cascade.particles_total_cap;
-      var go = fx.go = { panelY: G.overlay.panel.slide_from_y_px, panelA: 0, score: 0, target: score, best: best, isBest: isBest, btn: [0, 0], banner: 0, scorePulse: 1, active: true }; opts = opts || {}; go.lang = opts.lang || 'ko'; go.hintText = opts.hint || null; go.hintShown = false; go.countDone = false; go.hint = { a: 0, dy: 0 }; go.mode = isBest ? 'newbest' : (opts.mode || (opts.canContinue === false ? 'nocontinue' : (best <= 0 || score >= best * 0.7 ? 'continue' : 'nocontinue'))); var heroArt = opts.art !== false && heroOK(); fx.dangerReset();
+      var go = fx.go = { panelY: G.overlay.panel.slide_from_y_px, panelA: 0, score: 0, target: score, best: best, isBest: isBest, btn: [0, 0], banner: 0, scorePulse: 1, active: true }; opts = opts || {}; go.lang = opts.lang || 'ko'; go.lb = opts.labels || null; go.hintText = opts.hint || null; go.hintShown = false; go.countDone = false; go.hint = { a: 0, dy: 0 }; go.mode = isBest ? 'newbest' : (opts.mode || (opts.canContinue === false ? 'nocontinue' : (best <= 0 || score >= best * 0.7 ? 'continue' : 'nocontinue'))); var heroArt = opts.art !== false && heroOK(); fx.dangerReset();
       fx.emit('game_over');
       jellies.forEach(function (j) { fx.tw.to(j, { gray: G.freeze.tint_gray_to }, G.freeze.duration_ms, { ease: 'easeOutQuad' }); j.face.set('sad', 99999); });
       fx.shake.kick(2, 160, 30);
@@ -984,13 +985,13 @@
         var p = fx.popups[i], pk = p.age / p.dur, sk = Math.min(1, p.age / p.scaleMs), sc = sk < 1 ? lerp(0.5, p.peak, ease('easeOutBack', sk)) : lerp(p.peak, 1, Math.min(1, (p.age - p.scaleMs) / 150));
         setV(ctx, v); ctx.globalAlpha = pk < 0.6 ? 1 : 1 - (pk - 0.6) / 0.4; ctx.translate(p.x, p.y - p.rise * ease(p.ease, pk)); if (p.punch !== undefined) { var pu = Math.min(1, p.punch / 150); sc *= pu < 0.5 ? lerp(1, 1.25, ease('easeOutBack', pu / 0.5)) : lerp(1.25, 1, ease('easeOutCubic', (pu - 0.5) / 0.5)); }
         ctx.scale(sc, sc);
-        ctx.font = '800 ' + p.size + 'px system-ui, "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = NAVY; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+        ctx.font = '800 ' + p.size + 'px ' + uiFont(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = NAVY; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
       }
       ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
     // ---- 화면 레이어: 화면 플래시, 비네트, 카운트다운, BOOM, 광고 딤, 게임오버 패널
     function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-    function text(ctx, s, x, y, px, fill, stroke, weight) { ctx.font = (weight || 800) + ' ' + px + 'px system-ui, "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (stroke) { ctx.lineWidth = Math.max(3, px / 8); ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+    function text(ctx, s, x, y, px, fill, stroke, weight) { ctx.font = (weight || 800) + ' ' + px + 'px ' + uiFont(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (stroke) { ctx.lineWidth = Math.max(3, px / 8); ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); }
     // BOOM! 텍스트: 왕관 젤리 얼굴을 가리지 않게 40px 위로. 위로 올리면 보드 위쪽(항아리 윗변)을 벗어나면 대신 0.85 배. 항상 보드 안쪽으로 클램프.
     fx.boomTextPlacement = function (bt) {
       var BD = cfg.meta.board, top = (BD.jar && BD.jar.y) || 0, bot = (BD.jar && BD.jar.y + BD.jar.h) || BD.logical_height || 640, left = (BD.jar && BD.jar.x) || 0, right = BD.jar ? BD.jar.x + BD.jar.w : (BD.logical_width || 360);

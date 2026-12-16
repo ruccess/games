@@ -1,3 +1,5 @@
+import { isLang } from "./i18n.js";
+
 const KEY = "jtm.save.v1";
 
 export function emptySave() {
@@ -23,7 +25,7 @@ export function loadSave() {
     if (raw && typeof raw === "object") {
       if (typeof raw.best === "number") base.best = raw.best;
       if (typeof raw.coins === "number") base.coins = raw.coins;
-      if (raw.lang === "ko" || raw.lang === "en") base.lang = raw.lang;
+      if (isLang(raw.lang)) base.lang = raw.lang;
       if (raw.langManual) base.langManual = true;
       if (raw.tier8Claimed) base.tier8Claimed = true;
       if (typeof raw.roundsStarted === "number") base.roundsStarted = raw.roundsStarted;

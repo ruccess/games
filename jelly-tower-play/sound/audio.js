@@ -33,7 +33,9 @@
   var SFX_FILES = [
     'drop', 'touch', 'spawn', 'button', 'tick', 'whoosh', 'coin', 'combo', 'levelup', 'reward',
     'explode_charge', 'explode', 'explode_hit', 'gameover', 'newrecord', 'warning',
-    'merge_1', 'merge_2', 'merge_3', 'merge_4', 'merge_5', 'merge_6', 'merge_7', 'merge_8'
+    'merge_1', 'merge_2', 'merge_3', 'merge_4', 'merge_5', 'merge_6', 'merge_7', 'merge_8',
+    // v7
+    'bomb_pop', 'quest_coin', 'quest_fail', 'quest_tick', 'quest_tick_last', 'remove_select', 'remove_poof', 'remove_denied'
   ];
   var BGM_FILE = 'bgm_main';
   var BGM_DURATION = 55.3846;            // seconds of the exact loop (24 bars @104 BPM); used for sample-exact looping
@@ -47,7 +49,12 @@
     reward: { v: 1.0, gap: 200, max: 1 }, explode_charge: { v: 0.8, gap: 300, max: 1 },
     explode: { v: 1.0, gap: 200, max: 1 }, explode_hit: { v: 0.7, gap: 80, max: 3 },
     gameover: { v: 0.9, gap: 500, max: 1 }, newrecord: { v: 1.0, gap: 500, max: 1 }, warning: { v: 0.6, gap: 0, max: 1 },
-    merge: { v: 1.0, gap: 40, max: 4 }
+    merge: { v: 1.0, gap: 40, max: 4 },
+    // v7
+    bomb_pop: { v: 0.85, gap: 25, max: 5 }, quest_coin: { v: 0.95, gap: 300, max: 1 }, quest_fail: { v: 0.75, gap: 300, max: 1 },
+    quest_tick: { v: 0.7, gap: 150, max: 1 }, quest_tick_last: { v: 0.75, gap: 150, max: 1 },
+    remove_select: { v: 0.7, gap: 60, max: 1 }, remove_poof: { v: 0.9, gap: 100, max: 2 },
+    remove_denied: { v: 0.6, gap: 150, max: 1 }
   };
   var KEY = 'jtm.audio.v1';
 
@@ -406,16 +413,44 @@
     MAP.hs_confetti      = function () { play('spawn', { delay: 300, rate: 1.6, volume: 0.5 }); return play('spawn', { delay: 400, rate: 1.8, volume: 0.45, force: true }); };  // 600 ms, bursts at 300/400
     MAP.go_button_pop    = function () { return play('button', { rate: 1.15, volume: 0.55 }); };       // 200 ms
     MAP.button_denied    = function () { return play('button', { rate: 0.7, volume: 0.45, pitchVar: 0 }); };   // tap on a disabled button (bomb 0 = _off)
-    // purchased bomb: heavier than the free explosion jelly (lower boom + clear pops + reward sparkle). x.cleared = jellies removed
+    // purchased bomb (v7): jellies inside the radius are DESTROYED. x.cleared = jellies removed.
+    // Boom first, then one bomb_pop per destroyed jelly (pitch steps DOWN, opposite of merge), then a small reward.
+    // If the game fires bomb_jelly_pop per jelly itself (x.i = index), pass x.perJelly = true here so pops aren't doubled.
     MAP.bomb_detonate    = function (x) {
       stopBombAim(); duckBgm(0.35, 80);
       play('explode', { rate: 0.85, pitchVar: 0, force: true });
       play('explode_hit', { delay: 40, rate: 0.9, force: true });
-      var n = Math.min(6, x.cleared | 0);
-      for (var i = 0; i < n; i++) play('spawn', { delay: 60 + i * 40, rate: rate2(STEPS[Math.min(i, STEPS.length - 1)]) * 1.4, volume: 0.55, force: true });
+      var n = x.withPops ? Math.min(6, x.cleared | 0) : 0;   // default: per-jelly pops come from bomb_destroy
+      for (var i = 0; i < n; i++) play('bomb_pop', { delay: 70 + i * 45, rate: rate2(-STEPS[Math.min(i, 4)] / 2), volume: 0.9 - i * 0.05, force: true });
       setTimeout(function () { unduckBgm(500); }, 700);
-      return play('reward', { delay: 120 + n * 40, volume: 0.55, pitchVar: 0 });
+      var c = Math.min(10, x.cleared | 0);
+      return c > 0 ? play('reward', { delay: 140 + c * 45, volume: 0.5, pitchVar: 0 }) : null;
     };
+    MAP.bomb_jelly_pop   = function (x) {                                 // optional: one call per destroyed jelly, synced to 청2's pop effect
+      var i = (x.i !== undefined ? x.i : x.index) | 0; return play('bomb_pop', { rate: rate2(-STEPS[Math.min(i, 4)] / 2), volume: Math.max(0.6, 0.9 - i * 0.05) });
+    };
+    // ---- v7 coin quest ----
+    MAP.quest_start      = function () { return play('spawn', { rate: 1.2, volume: 0.6 }); };            // badge appears on the target jelly
+    MAP.quest_turn_tick  = function (x) {                                   // x.left = turns left AFTER this drop. Sound only at 2 and 1
+      var l = x.left | 0;
+      if (l === 2) return play('quest_tick', { pitchVar: 0 });
+      if (l === 1) return play('quest_tick_last', { pitchVar: 0 });
+      return null;
+    };
+    MAP.quest_success    = function (x) {                                   // x.coins = coins paid (coin flyover pings scale with it)
+      duckBgm(0.5, 60); setTimeout(function () { unduckBgm(400); }, 650);
+      return play('quest_coin', { delay: 60, pitchVar: 0.02, force: true });
+    };
+    MAP.bomb_destroy     = MAP.bomb_jelly_pop;                            // 청2 name: one per destroyed jelly, x.i = order from blast centre
+    MAP.quest_tick       = MAP.quest_turn_tick;                           // 청2 name: every turn decrement, x.left
+    MAP.quest_last_turn  = function () { return null; };                  // 600 ms pulse is visual only (the tick already marks each turn)
+    MAP.remove_denied    = function () { return play('remove_denied', { pitchVar: 0.03 }); };
+    MAP.quest_fail       = function () { return play('quest_fail', { pitchVar: 0 }); };
+    // ---- v7 remove item ----
+    MAP.remove_mode_on   = function () { return play('button', { rate: 1.1, volume: 0.7 }); };          // item button tapped, select mode
+    MAP.remove_select    = function () { return play('remove_select'); };                                // target jelly highlighted
+    MAP.remove_cancel    = function () { return play('whoosh', { rate: 1.3, volume: 0.5 }); };
+    MAP.remove_poof      = function () { return play('remove_poof', { pitchVar: 0.05 }); };              // jelly vanishes
     MAP.go_hint_show     = function () { return play('tick', { rate: 1.25, volume: 0.35, pitchVar: 0 }); };   // 220 ms, one-more-run hint line
     MAP.badge_pop        = function () { return play('spawn', { rate: 1.3, volume: 0.65 }); };         // 250 ms
     for (var _t = 1; _t <= 8; _t++) (function (t) {

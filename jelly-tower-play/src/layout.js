@@ -24,3 +24,100 @@ export function placeBoard(viewW, viewH) {
     viewH: h,
   };
 }
+
+/** In-game HUD, logical pixels. The next preview stays top-right on every viewport. */
+export const HUD_SCORE = { x: 50, y: 8, w: 100, h: 46 };
+export const HUD_NEXT = { x: 286, y: 2, w: 70, h: 44 };
+/** Sound toggle on the pause card, which is on screen together with this HUD. */
+export const HUD_SOUND = { x: 60, y: 306, w: 240, h: 52 };
+
+const COIN_FRAME_W = 252;
+const COIN_LOGICAL_W = 126;
+const COIN_LOGICAL_H = 48;
+const COIN_TEXT_W = 140;
+const COIN_TEXT_PAD = 8;
+const COIN_SAMPLE = "123,456";
+const HUD_GAP = 8;
+/**
+ * Advance of "123,456" at 24px. Fredoka is en/es/pt-BR/tr/fr/de, M PLUS Rounded
+ * is ja/ru, Jua is ko. Wider faces need a wider chip or the number spills out.
+ */
+const COIN_ADVANCE_24 = {
+  fredoka: 82.34,
+  rounded: 99.86,
+  jua: 87.7,
+};
+
+export function coinFace(lang) {
+  if (lang === "ko") return "jua";
+  if (lang === "ja" || lang === "ru") return "rounded";
+  return "fredoka";
+}
+
+export function coinLabelWidth(lang, label, px) {
+  const at24 = COIN_ADVANCE_24[coinFace(lang)] || COIN_ADVANCE_24.fredoka;
+  const per = at24 / COIN_SAMPLE.length;
+  const text = label == null ? COIN_SAMPLE : String(label);
+  return (per * text.length * (px || 24)) / 24;
+}
+
+function chipWidthForLabel(lang, px) {
+  return (coinLabelWidth(lang, COIN_SAMPLE, px) + COIN_TEXT_PAD) * (COIN_FRAME_W / COIN_TEXT_W);
+}
+
+/** Separation between two rects. Negative when they overlap. */
+export function gap(a, b) {
+  const ax2 = a.x + a.w;
+  const ay2 = a.y + a.h;
+  const bx2 = b.x + b.w;
+  const by2 = b.y + b.h;
+  const dx = Math.max(0, Math.max(a.x - bx2, b.x - ax2));
+  const dy = Math.max(0, Math.max(a.y - by2, b.y - ay2));
+  if (dx > 0 && dy > 0) return Math.hypot(dx, dy);
+  if (dx > 0) return dx;
+  if (dy > 0) return dy;
+  const ox = Math.min(ax2, bx2) - Math.max(a.x, b.x);
+  const oy = Math.min(ay2, by2) - Math.max(a.y, b.y);
+  return -Math.min(ox, oy);
+}
+
+/** Where flying coins land. drawCoinChip writes this into fx.hud each frame. */
+export function coinFlyTarget(coin) {
+  return { x: coin.x + coin.w * 0.28, y: coin.y + coin.h / 2 };
+}
+
+/**
+ * Play HUD. Portrait (tall phones) puts a smaller coin chip under the score.
+ * Landscape and desktop keep the chip on the top row, only as wide as the
+ * language's digits allow while leaving HUD_GAP before the next preview.
+ */
+export function playHudLayout(viewW, viewH, lang) {
+  const w = Math.max(1, Number(viewW) || 1);
+  const h = Math.max(1, Number(viewH) || 1);
+  const portrait = h > w;
+  const score = HUD_SCORE;
+  const next = HUD_NEXT;
+  const sound = HUD_SOUND;
+  let coin;
+  if (portrait) {
+    const width = chipWidthForLabel(lang, 13);
+    const maxW = next.x - HUD_GAP - score.x;
+    coin = {
+      x: score.x,
+      y: score.y + score.h + HUD_GAP,
+      w: Math.min(width, maxW),
+      h: 30,
+    };
+  } else {
+    const x = score.x + score.w + HUD_GAP;
+    const maxW = next.x - HUD_GAP - x;
+    const cw = Math.min(chipWidthForLabel(lang, 16), maxW);
+    coin = {
+      x,
+      y: 6,
+      w: cw,
+      h: COIN_LOGICAL_H * (cw / COIN_LOGICAL_W),
+    };
+  }
+  return { portrait, score, next, sound, coin, viewW: w, viewH: h };
+}

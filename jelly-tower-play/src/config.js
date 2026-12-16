@@ -1,12 +1,13 @@
 /**
- * Starting balance + ad policy. Tune after playtests.
+ * Starting balance + ad policy. Round 7 numbers live in tuning.js.
  * Radii of the jellies are NOT authoritative here — design/jelly_radii.json is.
  * The two blast radii below are the ones to retune: boom jelly (every 10th merge)
- * and the purchased bomb. The aim ring art is drawn at 130; juice scales it by
- * blast radius / drawn_radius from the atlas meta.
+ * and the purchased bomb. The aim ring is drawn at the bomb radius from tuning.
  */
+import { TUNING, frictionAt } from "./tuning.js";
+
 export const BOOM_JELLY_RADIUS = 110;
-export const BOMB_BLAST_RADIUS = 130;
+export const BOMB_BLAST_RADIUS = TUNING.bomb.radiusPx;
 export const BALANCE = {
   mergeScore: [10, 30, 60, 100, 150, 210, 280, 360],
   tier8VanishBonus: 500,
@@ -21,34 +22,28 @@ export const BALANCE = {
     bombRadiusPx: BOMB_BLAST_RADIUS,
     impulsePxPerS: 520,
     bombImpulsePxPerS: 700,
-    bombRemoveMaxTier: 6,
-    hitScorePerJelly: 20,
-    hitScoreCap: 10,
+    bombRemoveMaxTier: TUNING.bomb.removeMaxTier,
+    hitScorePerJelly: TUNING.bomb.pointsPerJelly,
+    hitScoreCap: TUNING.bomb.pointsCap,
     spawnLockMs: 1500,
   },
   physics: {
     fixedDtMs: 8.333,
     substeps: 2,
-    gravityPxPerS2: 1400,
-    restitution: 0.15,
-    friction: 0.4,
-    frictionAir: 0.01,
+    gravityPxPerS2: TUNING.physics.gravityPxPerS2,
+    restitution: TUNING.physics.restitution,
+    friction: TUNING.physics.frictionRamp[0].friction,
+    frictionAt,
+    frictionAir: TUNING.physics.frictionAir,
     mergeDelayMs: 40,
     mergePopImpulsePxPerS: 120,
-    dropCooldownMs: 450,
+    dropCooldownMs: TUNING.physics.dropCooldownMs,
     mergeSlopPx: 4,
     tier8MergeSlopPx: 14,
   },
   // The over-line timer lives in anim-config effects.danger.over_line.game_over_timer_ms.
   danger: { lineY: 120, warnMarginPx: 40, graceAfterSpawnMs: 3000 },
-  dropTierTable: [
-    { fromSec: 0, probs: [60, 40, 0, 0, 0] },
-    { fromSec: 30, probs: [55, 38, 7, 0, 0] },
-    { fromSec: 45, probs: [52, 38, 10, 0, 0] },
-    { fromSec: 60, probs: [48, 36, 14, 2, 0] },
-    { fromSec: 90, probs: [44, 34, 17, 5, 0] },
-    { fromSec: 150, probs: [40, 32, 18, 8, 2] },
-  ],
+  dropTierTable: TUNING.dropTierTable,
   firstDrops: [1, 1, 2],
   breather: { everySec: 45, lengthSec: 12, probs: [70, 30, 0, 0, 0] },
   assist: { noMergeDropsLimit: 8, nearDangerProbMult: 8, nearDangerDrops: 5, nearDangerMarginPx: 90 },
@@ -74,9 +69,9 @@ export const SHOP = {
   continue: 150,
   bomb: 100,
   playBombMax: 2,
-  adCoins: 60,
-  adCoinsPerDay: 5,
-  adCoinCooldownSec: 60,
+  remove: TUNING.remove.price,
+  adCoinsPerDay: TUNING.rewardedRemove.perDay,
+  adCoinCooldownSec: TUNING.rewardedRemove.cooldownSec,
 };
 
 export const BOARD = {

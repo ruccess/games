@@ -43,6 +43,9 @@ export function createAds(opts) {
   let sdkReady = false;
   let mocked = false;
   let adBusy = false;
+  // Basic Launch (and the old adsDisabledBasicLaunch code) disables every ad for the session.
+  // The current SDK has no pre-request flag for that; the first requestAd error is the signal.
+  let sessionAdsDisabled = false;
   const loadedAt = now();
   let lastMidgameAt = loadedAt;
   let rewardedBlockUntil = 0;
@@ -115,8 +118,13 @@ export function createAds(opts) {
     whenVisible(() => callGameplayStart());
   }
 
+  function isAdsDisabled(err) {
+    const code = err && err.code;
+    return code === "adsDisabled" || code === "adsDisabledBasicLaunch";
+  }
+
   function rewardedOffers() {
-    return !!(cfg.ADS_ENABLED && sdkReady && sdk);
+    return !!(cfg.ADS_ENABLED && sdkReady && sdk && !sessionAdsDisabled);
   }
 
   function callGameplayStart() {
@@ -190,6 +198,10 @@ export function createAds(opts) {
    */
   function showAd(type, h) {
     h = h || {};
+    if (sessionAdsDisabled) {
+      call(h.onFail, { code: "adsDisabled" });
+      return false;
+    }
     if (!cfg.ADS_ENABLED || !sdkReady || !sdk || adBusy) {
       call(h.onFail, { code: "disabled" });
       return false;
@@ -239,6 +251,18 @@ export function createAds(opts) {
         },
         adError(err) {
           if (done) return;
+          const disabled = isAdsDisabled(err);
+          if (disabled) sessionAdsDisabled = true;
+          // adsDisabled before the ad starts must not pause, dim, or hold input.
+          if (disabled && !started) {
+            done = true;
+            adBusy = false;
+            try { if (input.unlockAfter) input.unlockAfter(0); } catch (e) { /* keep going */ }
+            pushDebug("error", type, err && err.code);
+            if (type === "rewarded") stats.rewardedError += 1;
+            call(h.onFail, err || { code: "adsDisabled" });
+            return;
+          }
           finish("adError");
           pushDebug("error", type, err && err.code);
           if (type === "rewarded") stats.rewardedError += 1;
@@ -279,6 +303,10 @@ export function createAds(opts) {
       stats.skippedContinue += 1;
       call(nextScreen);
       return "skipped_continue_offered";
+    }
+    if (sessionAdsDisabled) {
+      call(nextScreen);
+      return "skipped_ads_disabled";
     }
     if (cfg.ADS_ENABLED && sdkReady && interstitialReady()) {
       showAd("midgame", { onDone: nextScreen, onFail: nextScreen });

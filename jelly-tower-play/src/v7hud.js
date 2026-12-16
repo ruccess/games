@@ -142,7 +142,7 @@ export function drawRemoveHint(ctx, text, kind, fontFn) {
   ctx.textBaseline = "middle";
   ctx.fillText(text, x + (w + 22) / 2, y + h / 2 + 1);
   ctx.restore();
-  return { x, y, w, h };
+  return { x, y, w, h, textW: width };
 }
 
 export function drawRemoveChip(ctx, atlas, state) {

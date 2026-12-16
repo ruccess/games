@@ -1,0 +1,11 @@
+{
+ "_note": "Home screen, 360x640 logical (mock start_en.png at 2x). Landscape: scale whole 360x640 group to screen height, center horizontally.",
+ "title_line1_jelly_tower": [20, 40, 320, 40],
+ "title_line2_merge": [70, 95, 220, 45],
+ "hero_group": {"rect": [50, 142, 260, 158], "center_x": 180, "crown_top_y": 142, "rule": "must not overlap title_line2_merge"},
+ "deco_mascot_left": [12, 35, 30, 30],
+ "deco_mini_king_right": [242, 112, 30, 30],
+ "play_button": [45, 317, 270, 68],
+ "best_label_center_y": 420,
+ "lang_button": [108, 450, 144, 36]
+}

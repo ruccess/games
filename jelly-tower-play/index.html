@@ -9,7 +9,7 @@
     @font-face { font-family: "Do Hyeon"; src: url("fonts/DoHyeon-subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     @font-face { font-family: Jua; src: url("fonts/Jua-subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     html, body { margin: 0; width: 100%; height: 100%; background: #A9D6FF; overflow: hidden; position: fixed; inset: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-    canvas { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+    canvas { display: block; position: fixed; margin: 0; left: 0; top: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; touch-action: none; }
     #safe-insets { position: fixed; left: 0; top: 0; width: 0; height: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); visibility: hidden; pointer-events: none; }
   </style>
 </head>

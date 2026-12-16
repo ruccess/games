@@ -12,7 +12,7 @@ import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
-import { canvasBacking, coinFlyTarget, placeBoardIn, playHudLayout } from "./layout.js";
+import { canvasBacking, coinFlyTarget, cssZoomFactor, fitLogoGroup, opaqueBounds, placeBoardIn, playHudLayout, visibleCanvasSize } from "./layout.js";
 import { BOMB_CHIP, drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
@@ -1400,6 +1400,24 @@ function homeBox(spec, fallback) {
   const box = layoutBox(spec) || layoutBox(fallback);
   return [box.x, box.y, box.w, box.h];
 }
+const logoInkCache = new Map();
+function frameContent(key) {
+  const frame = uiAtlas && uiAtlas.frames[key];
+  const img = frame && uiAtlas.pages[frame.page];
+  if (!frame || !img || !img.width) return null;
+  const id = key + ":" + img.width + "x" + img.height + ":" + frame.x + "," + frame.y + "," + frame.w + "," + frame.h;
+  const cached = logoInkCache.get(id);
+  if (cached) return cached;
+  const scratch = document.createElement("canvas");
+  scratch.width = frame.w;
+  scratch.height = frame.h;
+  const g = scratch.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+  const data = g.getImageData(0, 0, frame.w, frame.h).data;
+  const content = opaqueBounds(frame.w, frame.h, (x, y) => data[(y * frame.w + x) * 4 + 3]);
+  logoInkCache.set(id, content);
+  return content;
+}
 function drawWordmark(key, box) {
   const frame = uiAtlas && uiAtlas.frames[key];
   if (!frame) {
@@ -1407,18 +1425,26 @@ function drawWordmark(key, box) {
     ink("Merge", 180, box[1] + box[3] - 18, 30, "#fff", box[2]);
     return;
   }
-  // Transparent margin around the rebuilt wordmark, so the ink fills the slot
-  // and the full frame — including that margin — is what gets drawn.
-  const inset = key === "logo_ko" ? { l: 6, t: 35, r: 6, b: 36 } : { l: 6, t: 38, r: 6, b: 39 };
-  const inkW = frame.w - inset.l - inset.r;
-  const inkH = frame.h - inset.t - inset.b;
-  const scale = Math.min(box[2] / inkW, box[3] / inkH);
-  const dx = box[0] + (box[2] - inkW * scale) / 2 - inset.l * scale;
-  const dy = box[1] + (box[3] - inkH * scale) / 2 - inset.t * scale;
-  const dw = frame.w * scale;
-  const dh = frame.h * scale;
-  drawFrameRect(ctx, uiAtlas, key, dx, dy, dw, dh);
-  logoDraw = { key, x: dx, y: dy, w: dw, h: dh, sw: frame.w, sh: frame.h, fullFrame: true };
+  const content = frameContent(key) || { x: 0, y: 0, w: frame.w, h: frame.h };
+  const placed = fitLogoGroup(content, frame, { x: box[0], y: box[1], w: box[2], h: box[3] }, {
+    viewW: viewInfo.cssW,
+    viewH: viewInfo.cssH,
+    boardX: viewInfo.boardX,
+    boardY: viewInfo.boardY,
+    scale: viewInfo.scale,
+  });
+  drawFrameRect(ctx, uiAtlas, key, placed.x, placed.y, placed.w, placed.h);
+  logoDraw = {
+    key,
+    x: placed.x,
+    y: placed.y,
+    w: placed.w,
+    h: placed.h,
+    sw: frame.w,
+    sh: frame.h,
+    fullFrame: true,
+    ink: placed.ink,
+  };
 }
 function drawHomeMascot(tier, x, top, scale) {
   const row = model.tiers[tier - 1];
@@ -1735,9 +1761,20 @@ function drawAdCard() {
 
 function visibleBox() {
   const vv = window.visualViewport;
-  const w = vv && vv.width > 0 ? vv.width : (document.documentElement.clientWidth || window.innerWidth || 1);
-  const h = vv && vv.height > 0 ? vv.height : (document.documentElement.clientHeight || window.innerHeight || 1);
-  return { w, h, x: vv ? vv.offsetLeft || 0 : 0, y: vv ? vv.offsetTop || 0 : 0 };
+  const clientW = document.documentElement.clientWidth || window.innerWidth || 1;
+  const clientH = document.documentElement.clientHeight || window.innerHeight || 1;
+  const sized = visibleCanvasSize(
+    { w: vv && vv.width > 0 ? vv.width : clientW, h: vv && vv.height > 0 ? vv.height : clientH },
+    { w: clientW, h: clientH },
+    cssZoomFactor(getComputedStyle(document.documentElement).zoom),
+  );
+  return {
+    w: sized.w,
+    h: sized.h,
+    x: vv ? vv.offsetLeft || 0 : 0,
+    y: vv ? vv.offsetTop || 0 : 0,
+    zoom: sized.zoom,
+  };
 }
 
 function readInsets() {
@@ -1768,8 +1805,14 @@ function render() {
   const box = visibleBox();
   pinCanvas(box);
   const rect = canvas.getBoundingClientRect();
-  const cssW = rect.width > 0 ? rect.width : box.w;
-  const cssH = rect.height > 0 ? rect.height : box.h;
+  // A CSS zoom inflates the border box. Laying the board out in that inflated
+  // box paints past the visible viewport, and overflow:hidden crops the logo.
+  let cssW = box.w;
+  let cssH = box.h;
+  if (!(box.zoom > 1.001) && rect.width > 0 && rect.height > 0) {
+    cssW = rect.width;
+    cssH = rect.height;
+  }
   const backing = canvasBacking(cssW, cssH, window.devicePixelRatio, fx && fx.quality);
   const dpr = backing.dpr;
   const pw = backing.w;
@@ -1789,6 +1832,7 @@ function render() {
     cssW,
     cssH,
     dpr,
+    zoom: box.zoom,
     safe: placed.safe,
   };
   const ratio = cssW > 0 ? canvas.width / cssW : dpr;

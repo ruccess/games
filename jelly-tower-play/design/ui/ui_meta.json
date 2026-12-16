@@ -1,0 +1,272 @@
+{
+ "ui_btn_continue_ad_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   171,
+   22,
+   342,
+   106
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+  "role_note": "gameover continue (rewarded ad): same size/shape/text_rect as ui_btn_coin_buy; ORANGE primary; small white ad icon left; label by code",
+  "badge_anchor_px": [
+   540,
+   22
+  ],
+  "badge_scale": 1.0
+ },
+ "ui_btn_retry_lbl_big_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   192,
+   22,
+   324,
+   112
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+ },
+ "ui_btn_retry_lbl_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   151,
+   19,
+   256,
+   87
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+ },
+ "ui_btn_coin_ad_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   122,
+   18,
+   347,
+   81
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+ },
+ "ui_badge_count": {
+  "kind": "badge",
+  "text_rect_px": [
+   10,
+   6,
+   100,
+   52
+  ]
+ },
+ "ui_badge_count_off": {
+  "kind": "badge",
+  "text_rect_px": [
+   10,
+   6,
+   100,
+   52
+  ]
+ },
+ "ui_card": {
+  "kind": "nineslice",
+  "slice_px": [
+   84,
+   84,
+   84,
+   92
+  ]
+ },
+ "ui_card_gold": {
+  "kind": "nineslice",
+  "slice_px": [
+   84,
+   84,
+   84,
+   92
+  ]
+ },
+ "ui_jar_frame": {
+  "kind": "nineslice",
+  "slice_px": [
+   100,
+   56,
+   100,
+   100
+  ]
+ },
+ "ui_hs_crown": {
+  "kind": "hs_layer",
+  "anim": "scale-pop from 0 + slight wobble; sparkles on gems; pivot bottom-centre"
+ },
+ "ui_hs_burst": {
+  "kind": "hs_layer",
+  "anim": "rotate slowly 360deg/12s behind crown, alpha pulse; pivot centre"
+ },
+ "ui_hs_ribbon": {
+  "kind": "hs_layer",
+  "text_rect_px": [
+   96,
+   26,
+   328,
+   70
+  ],
+  "anim": "slide/scale in; text by code"
+ },
+ "ui_hs_star": {
+  "kind": "hs_layer",
+  "anim": "twinkle: scale 0->1->0 with rotation 45deg, stagger 80ms"
+ },
+ "ui_hs_star_s": {
+  "kind": "hs_layer"
+ },
+ "ui_hs_confetti_a": {
+  "kind": "hs_layer",
+  "anim": "burst particles: gravity 600px/s2, spin, 1.2s fade"
+ },
+ "ui_bomb_aim_ring": {
+  "kind": "aim_ring",
+  "drawn_radius": 130,
+  "logical_radius_drawn": 130,
+  "ring_outer_edge_radius_sprite_px": 260,
+  "radius_source": "purchased bomb blast radius 130 logical (explosion jelly 110 is separate)",
+  "pivot_note": "centre = blast centre; scale = blast_radius/drawn_radius",
+  "anim": "pulse scale 0.96-1.04 @ ~1.2Hz; outer slow rotate optional; parts share the same centre",
+  "stroke_outer_radius": 130,
+  "stroke_outer_radius_sprite_px": 260,
+  "note": "v2 tight frame: outer navy stroke edge is exactly at drawn_radius; outline/tick/dot sizes identical to the old r170 version (old files: ui/_old_r170/)"
+ },
+ "ui_bomb_aim_ring_outer": {
+  "kind": "aim_ring_part",
+  "stroke_outer_radius": 130,
+  "drawn_radius": 130,
+  "logical_radius_drawn": 130,
+  "note": "outer band + ticks + faint orange fill; same centre as full"
+ },
+ "ui_bomb_aim_ring_inner": {
+  "kind": "aim_ring_part",
+  "stroke_outer_radius": 65.0,
+  "drawn_radius": 65.0,
+  "logical_radius_drawn": 65.0,
+  "note": "inner half-radius ring"
+ },
+ "ui_bomb_aim_dot": {
+  "kind": "aim_ring_part",
+  "note": "centre dot, same size as before"
+ },
+ "fx_gold_sparkle": {
+  "kind": "fx",
+  "anim": "twinkle scale 0->1->0, rotate 45deg",
+  "nominal_logical_size": [
+   32,
+   32
+  ]
+ },
+ "fx_crown_shard_a": {
+  "kind": "fx",
+  "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+ },
+ "fx_crown_shard_b": {
+  "kind": "fx",
+  "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+ },
+ "fx_crown_shard_c": {
+  "kind": "fx",
+  "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+ },
+ "ui_badge_bomb_carry": {
+  "kind": "badge",
+  "meaning": "unused bomb is carried over to the next run (bomb icon + arrow), no text"
+ },
+ "ui_btn_bomb_ad_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   171,
+   22,
+   234,
+   106
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+  "role_note": "pre-run offer \"watch ad -> get bomb\": ad icon left, bomb icon right"
+ },
+ "ui_btn_coin_buy_n": {
+  "kind": "button_label",
+  "text_rect_px": [
+   171,
+   22,
+   342,
+   106
+  ],
+  "face_offset_pressed_px": 8,
+  "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+  "role_note": "coin-price button (continue 150 / pre-run bomb 100): same size/shape/text_rect as ui_btn_continue_ad and ui_btn_bomb_ad; stays blue; coin icon left"
+ },
+ "ui_hud_coin_chip": {
+  "kind": "hud_counter",
+  "text_rect_px": [
+   94,
+   14,
+   140,
+   68
+  ],
+  "text_align": "right",
+  "note": "flat counter pill (coin icon + number drawn by code); no pressed state, not tappable, no bevel/lip"
+ },
+ "ui_btn_hud_bomb_n": {
+  "kind": "button_icon",
+  "face_rect_px": [
+   8,
+   8,
+   104,
+   104
+  ],
+  "badge_anchor_px": [
+   104,
+   16
+  ],
+  "badge_scale": 0.6,
+  "badge_keys": [
+   "ui_badge_count",
+   "ui_badge_count_off"
+  ],
+  "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0)"
+ },
+ "ui_btn_hud_bomb_p": {
+  "kind": "button_icon",
+  "face_rect_px": [
+   8,
+   16,
+   104,
+   104
+  ],
+  "badge_anchor_px": [
+   104,
+   24
+  ],
+  "badge_scale": 0.6,
+  "badge_keys": [
+   "ui_badge_count",
+   "ui_badge_count_off"
+  ],
+  "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0); _p face 8px lower"
+ },
+ "ui_btn_hud_bomb_off": {
+  "kind": "button_icon",
+  "face_rect_px": [
+   8,
+   8,
+   104,
+   104
+  ],
+  "badge_anchor_px": [
+   104,
+   16
+  ],
+  "badge_scale": 0.6,
+  "badge_keys": [
+   "ui_badge_count",
+   "ui_badge_count_off"
+  ],
+  "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0); greyed = 0 bombs, disabled"
+ }
+}

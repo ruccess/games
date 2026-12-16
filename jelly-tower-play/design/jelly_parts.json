@@ -1,0 +1,1696 @@
+{
+ "tier1": {
+  "sprite_size_px": 80,
+  "logical_radius": 18,
+  "layers": {
+   "body": {
+    "atlas": "tier1_body",
+    "offset_logical": [
+     0.25,
+     0.25
+    ],
+    "size_logical": [
+     37.5,
+     37.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier1_outline",
+    "offset_logical": [
+     0.25,
+     0.25
+    ],
+    "size_logical": [
+     37.5,
+     37.5
+    ]
+   },
+   "highlight": {
+    "atlas": "tier1_highlight",
+    "offset_logical": [
+     -0.75,
+     -9.5
+    ],
+    "size_logical": [
+     25.5,
+     10.0
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier1_eyes_default",
+    "offset_logical": [
+     0.0,
+     0.95
+    ],
+    "size_logical": [
+     29.0,
+     18.0
+    ]
+   },
+   "closed": {
+    "atlas": "tier1_eyes_closed",
+    "offset_logical": [
+     0.0,
+     0.95
+    ],
+    "size_logical": [
+     29.0,
+     18.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier1_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     0.95
+    ],
+    "size_logical": [
+     29.0,
+     18.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier1_eyes_scared",
+    "offset_logical": [
+     0.0,
+     0.95
+    ],
+    "size_logical": [
+     29.0,
+     18.0
+    ]
+   }
+  },
+  "brows": {
+   "default": {
+    "atlas": "tier1_brows_default",
+    "offset_logical": [
+     0.0,
+     -6.05
+    ],
+    "size_logical": [
+     27.5,
+     15.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier1_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -6.05
+    ],
+    "size_logical": [
+     27.5,
+     15.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier1_brows_scared",
+    "offset_logical": [
+     0.0,
+     -6.05
+    ],
+    "size_logical": [
+     27.5,
+     15.0
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier1_mouth_default",
+    "offset_logical": [
+     0.0,
+     7.75
+    ],
+    "size_logical": [
+     13.5,
+     12.0
+    ]
+   },
+   "smile": {
+    "atlas": "tier1_mouth_smile",
+    "offset_logical": [
+     0.0,
+     7.75
+    ],
+    "size_logical": [
+     13.5,
+     12.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier1_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     7.75
+    ],
+    "size_logical": [
+     13.5,
+     12.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier1_mouth_scared",
+    "offset_logical": [
+     0.0,
+     7.75
+    ],
+    "size_logical": [
+     13.5,
+     12.0
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier1_cheeks",
+    "offset_logical": [
+     0.0,
+     5.55
+    ],
+    "size_logical": [
+     33.0,
+     7.0
+    ]
+   },
+   "sweat": {
+    "atlas": "tier1_sweat",
+    "offset_logical": [
+     11.45,
+     -7.05
+    ],
+    "size_logical": [
+     5.0,
+     7.0
+    ]
+   }
+  }
+ },
+ "tier2": {
+  "sprite_size_px": 116,
+  "logical_radius": 24,
+  "layers": {
+   "body": {
+    "atlas": "tier2_body",
+    "offset_logical": [
+     0.25,
+     -0.25
+    ],
+    "size_logical": [
+     49.5,
+     50.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier2_outline",
+    "offset_logical": [
+     0.25,
+     -0.25
+    ],
+    "size_logical": [
+     49.5,
+     50.5
+    ]
+   },
+   "highlight": {
+    "atlas": "tier2_highlight",
+    "offset_logical": [
+     -12.0,
+     -13.0
+    ],
+    "size_logical": [
+     12.0,
+     13.0
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier2_headpiece",
+    "offset_logical": [
+     0.0,
+     -21.25
+    ],
+    "size_logical": [
+     41.0,
+     13.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier2_eyes_default",
+    "offset_logical": [
+     0.0,
+     1.25
+    ],
+    "size_logical": [
+     33.0,
+     18.0
+    ]
+   },
+   "closed": {
+    "atlas": "tier2_eyes_closed",
+    "offset_logical": [
+     0.0,
+     1.25
+    ],
+    "size_logical": [
+     33.0,
+     18.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier2_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     1.25
+    ],
+    "size_logical": [
+     33.0,
+     18.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier2_eyes_scared",
+    "offset_logical": [
+     0.0,
+     1.25
+    ],
+    "size_logical": [
+     33.0,
+     18.0
+    ]
+   }
+  },
+  "brows": {
+   "surprised": {
+    "atlas": "tier2_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -5.75
+    ],
+    "size_logical": [
+     31.0,
+     15.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier2_brows_scared",
+    "offset_logical": [
+     0.0,
+     -5.75
+    ],
+    "size_logical": [
+     31.0,
+     15.0
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier2_mouth_default",
+    "offset_logical": [
+     0.0,
+     10.3
+    ],
+    "size_logical": [
+     18.0,
+     16.0
+    ]
+   },
+   "smile": {
+    "atlas": "tier2_mouth_smile",
+    "offset_logical": [
+     0.0,
+     10.3
+    ],
+    "size_logical": [
+     18.0,
+     16.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier2_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     10.3
+    ],
+    "size_logical": [
+     18.0,
+     16.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier2_mouth_scared",
+    "offset_logical": [
+     0.0,
+     10.3
+    ],
+    "size_logical": [
+     18.0,
+     16.0
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier2_cheeks",
+    "offset_logical": [
+     0.0,
+     7.35
+    ],
+    "size_logical": [
+     44.0,
+     9.5
+    ]
+   }
+  }
+ },
+ "tier3": {
+  "sprite_size_px": 160,
+  "logical_radius": 31,
+  "layers": {
+   "body": {
+    "atlas": "tier3_body",
+    "offset_logical": [
+     -0.25,
+     -0.75
+    ],
+    "size_logical": [
+     63.5,
+     65.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier3_outline",
+    "offset_logical": [
+     -0.25,
+     -0.75
+    ],
+    "size_logical": [
+     63.5,
+     65.5
+    ]
+   },
+   "highlight": {
+    "atlas": "tier3_highlight",
+    "offset_logical": [
+     -16.25,
+     -15.75
+    ],
+    "size_logical": [
+     15.5,
+     15.5
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier3_headpiece",
+    "offset_logical": [
+     0.0,
+     -34.75
+    ],
+    "size_logical": [
+     18.0,
+     8.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier3_eyes_default",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     40.0,
+     20.5
+    ]
+   },
+   "closed": {
+    "atlas": "tier3_eyes_closed",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     40.0,
+     20.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier3_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     40.0,
+     20.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier3_eyes_scared",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     40.0,
+     20.5
+    ]
+   }
+  },
+  "brows": {
+   "surprised": {
+    "atlas": "tier3_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -6.5
+    ],
+    "size_logical": [
+     38.0,
+     17.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier3_brows_scared",
+    "offset_logical": [
+     0.0,
+     -6.5
+    ],
+    "size_logical": [
+     38.0,
+     17.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier3_mouth_default",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "smile": {
+    "atlas": "tier3_mouth_smile",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier3_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier3_mouth_scared",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier3_cheeks",
+    "offset_logical": [
+     0.0,
+     9.45
+    ],
+    "size_logical": [
+     56.5,
+     12.5
+    ]
+   }
+  }
+ },
+ "tier4": {
+  "sprite_size_px": 238,
+  "logical_radius": 39,
+  "layers": {
+   "body": {
+    "atlas": "tier4_body",
+    "offset_logical": [
+     0.25,
+     -0.25
+    ],
+    "size_logical": [
+     79.5,
+     80.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier4_outline",
+    "offset_logical": [
+     0.25,
+     0.5
+    ],
+    "size_logical": [
+     79.5,
+     79.0
+    ]
+   },
+   "highlight": {
+    "atlas": "tier4_highlight",
+    "offset_logical": [
+     -20.5,
+     -21.5
+    ],
+    "size_logical": [
+     19.0,
+     20.0
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier4_headpiece",
+    "offset_logical": [
+     1.0,
+     -48.75
+    ],
+    "size_logical": [
+     45.0,
+     18.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier4_eyes_default",
+    "offset_logical": [
+     0.0,
+     2.0
+    ],
+    "size_logical": [
+     50.5,
+     26.0
+    ]
+   },
+   "closed": {
+    "atlas": "tier4_eyes_closed",
+    "offset_logical": [
+     0.0,
+     2.0
+    ],
+    "size_logical": [
+     50.5,
+     26.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier4_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     2.0
+    ],
+    "size_logical": [
+     50.5,
+     26.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier4_eyes_scared",
+    "offset_logical": [
+     0.0,
+     2.0
+    ],
+    "size_logical": [
+     50.5,
+     26.0
+    ]
+   }
+  },
+  "brows": {
+   "default": {
+    "atlas": "tier4_brows_default",
+    "offset_logical": [
+     0.0,
+     -8.15
+    ],
+    "size_logical": [
+     47.5,
+     22.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier4_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -8.15
+    ],
+    "size_logical": [
+     47.5,
+     22.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier4_brows_scared",
+    "offset_logical": [
+     0.0,
+     -8.15
+    ],
+    "size_logical": [
+     47.5,
+     22.0
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier4_mouth_default",
+    "offset_logical": [
+     0.0,
+     16.6
+    ],
+    "size_logical": [
+     29.5,
+     26.5
+    ]
+   },
+   "smile": {
+    "atlas": "tier4_mouth_smile",
+    "offset_logical": [
+     0.0,
+     16.6
+    ],
+    "size_logical": [
+     29.5,
+     26.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier4_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     16.6
+    ],
+    "size_logical": [
+     29.5,
+     26.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier4_mouth_scared",
+    "offset_logical": [
+     0.0,
+     16.6
+    ],
+    "size_logical": [
+     29.5,
+     26.5
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier4_cheeks",
+    "offset_logical": [
+     0.0,
+     11.85
+    ],
+    "size_logical": [
+     71.0,
+     15.5
+    ]
+   }
+  }
+ },
+ "tier5": {
+  "sprite_size_px": 272,
+  "logical_radius": 48,
+  "layers": {
+   "body": {
+    "atlas": "tier5_body",
+    "offset_logical": [
+     -0.25,
+     0.0
+    ],
+    "size_logical": [
+     97.5,
+     98.0
+    ]
+   },
+   "outline": {
+    "atlas": "tier5_outline",
+    "offset_logical": [
+     -0.25,
+     0.0
+    ],
+    "size_logical": [
+     97.5,
+     98.0
+    ]
+   },
+   "highlight": {
+    "atlas": "tier5_highlight",
+    "offset_logical": [
+     -6.25,
+     -25.75
+    ],
+    "size_logical": [
+     60.5,
+     26.5
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier5_headpiece",
+    "offset_logical": [
+     -0.25,
+     -54.25
+    ],
+    "size_logical": [
+     77.5,
+     25.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier5_eyes_default",
+    "offset_logical": [
+     0.0,
+     2.45
+    ],
+    "size_logical": [
+     63.5,
+     33.5
+    ]
+   },
+   "closed": {
+    "atlas": "tier5_eyes_closed",
+    "offset_logical": [
+     0.0,
+     2.45
+    ],
+    "size_logical": [
+     63.5,
+     33.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier5_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     2.45
+    ],
+    "size_logical": [
+     63.5,
+     33.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier5_eyes_scared",
+    "offset_logical": [
+     0.0,
+     2.45
+    ],
+    "size_logical": [
+     63.5,
+     33.5
+    ]
+   }
+  },
+  "brows": {
+   "surprised": {
+    "atlas": "tier5_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -10.6
+    ],
+    "size_logical": [
+     60.0,
+     28.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier5_brows_scared",
+    "offset_logical": [
+     0.0,
+     -10.6
+    ],
+    "size_logical": [
+     60.0,
+     28.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier5_mouth_default",
+    "offset_logical": [
+     0.0,
+     20.35
+    ],
+    "size_logical": [
+     36.0,
+     32.5
+    ]
+   },
+   "smile": {
+    "atlas": "tier5_mouth_smile",
+    "offset_logical": [
+     0.0,
+     20.35
+    ],
+    "size_logical": [
+     36.0,
+     32.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier5_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     20.35
+    ],
+    "size_logical": [
+     36.0,
+     32.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier5_mouth_scared",
+    "offset_logical": [
+     0.0,
+     20.35
+    ],
+    "size_logical": [
+     36.0,
+     32.5
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier5_cheeks",
+    "offset_logical": [
+     0.0,
+     14.55
+    ],
+    "size_logical": [
+     87.0,
+     19.0
+    ]
+   }
+  }
+ },
+ "tier6": {
+  "sprite_size_px": 294,
+  "logical_radius": 58,
+  "layers": {
+   "body": {
+    "atlas": "tier6_body",
+    "offset_logical": [
+     -0.5,
+     -0.25
+    ],
+    "size_logical": [
+     118.0,
+     118.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier6_outline",
+    "offset_logical": [
+     -0.25,
+     -0.25
+    ],
+    "size_logical": [
+     117.5,
+     118.5
+    ]
+   },
+   "highlight": {
+    "atlas": "tier6_highlight",
+    "offset_logical": [
+     -4.75,
+     -30.5
+    ],
+    "size_logical": [
+     85.5,
+     41.0
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier6_headpiece",
+    "offset_logical": [
+     -9.25,
+     -21.75
+    ],
+    "size_logical": [
+     124.5,
+     39.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier6_eyes_default",
+    "offset_logical": [
+     0.0,
+     2.95
+    ],
+    "size_logical": [
+     74.5,
+     38.5
+    ]
+   },
+   "closed": {
+    "atlas": "tier6_eyes_closed",
+    "offset_logical": [
+     0.0,
+     2.95
+    ],
+    "size_logical": [
+     74.5,
+     38.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier6_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     2.95
+    ],
+    "size_logical": [
+     74.5,
+     38.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier6_eyes_scared",
+    "offset_logical": [
+     0.0,
+     2.95
+    ],
+    "size_logical": [
+     74.5,
+     38.5
+    ]
+   }
+  },
+  "brows": {
+   "default": {
+    "atlas": "tier6_brows_default",
+    "offset_logical": [
+     0.0,
+     -12.05
+    ],
+    "size_logical": [
+     71.0,
+     32.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier6_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -12.05
+    ],
+    "size_logical": [
+     71.0,
+     32.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier6_brows_scared",
+    "offset_logical": [
+     0.0,
+     -12.05
+    ],
+    "size_logical": [
+     71.0,
+     32.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier6_mouth_default",
+    "offset_logical": [
+     0.0,
+     24.55
+    ],
+    "size_logical": [
+     43.5,
+     39.0
+    ]
+   },
+   "smile": {
+    "atlas": "tier6_mouth_smile",
+    "offset_logical": [
+     0.0,
+     24.55
+    ],
+    "size_logical": [
+     43.5,
+     39.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier6_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     24.55
+    ],
+    "size_logical": [
+     43.5,
+     39.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier6_mouth_scared",
+    "offset_logical": [
+     0.0,
+     24.55
+    ],
+    "size_logical": [
+     43.5,
+     39.0
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier6_cheeks",
+    "offset_logical": [
+     0.0,
+     17.55
+    ],
+    "size_logical": [
+     105.0,
+     23.0
+    ]
+   }
+  }
+ },
+ "tier7": {
+  "sprite_size_px": 382,
+  "logical_radius": 69,
+  "layers": {
+   "body": {
+    "atlas": "tier7_body",
+    "offset_logical": [
+     0.0,
+     0.0
+    ],
+    "size_logical": [
+     141.0,
+     140.0
+    ]
+   },
+   "outline": {
+    "atlas": "tier7_outline",
+    "offset_logical": [
+     0.0,
+     0.0
+    ],
+    "size_logical": [
+     137.0,
+     140.0
+    ]
+   },
+   "highlight": {
+    "atlas": "tier7_highlight",
+    "offset_logical": [
+     -20.75,
+     -22.0
+    ],
+    "size_logical": [
+     93.5,
+     90.0
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier7_headpiece",
+    "offset_logical": [
+     0.0,
+     -10.75
+    ],
+    "size_logical": [
+     188.0,
+     78.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier7_eyes_default",
+    "offset_logical": [
+     0.0,
+     3.5
+    ],
+    "size_logical": [
+     88.5,
+     45.5
+    ]
+   },
+   "closed": {
+    "atlas": "tier7_eyes_closed",
+    "offset_logical": [
+     0.0,
+     3.5
+    ],
+    "size_logical": [
+     88.5,
+     45.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier7_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     3.5
+    ],
+    "size_logical": [
+     88.5,
+     45.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier7_eyes_scared",
+    "offset_logical": [
+     0.0,
+     3.5
+    ],
+    "size_logical": [
+     88.5,
+     45.5
+    ]
+   }
+  },
+  "brows": {
+   "surprised": {
+    "atlas": "tier7_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -14.3
+    ],
+    "size_logical": [
+     84.0,
+     38.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier7_brows_scared",
+    "offset_logical": [
+     0.0,
+     -14.3
+    ],
+    "size_logical": [
+     84.0,
+     38.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier7_mouth_default",
+    "offset_logical": [
+     0.0,
+     29.2
+    ],
+    "size_logical": [
+     52.0,
+     46.5
+    ]
+   },
+   "smile": {
+    "atlas": "tier7_mouth_smile",
+    "offset_logical": [
+     0.0,
+     29.2
+    ],
+    "size_logical": [
+     52.0,
+     46.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier7_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     29.2
+    ],
+    "size_logical": [
+     52.0,
+     46.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier7_mouth_scared",
+    "offset_logical": [
+     0.0,
+     29.2
+    ],
+    "size_logical": [
+     52.0,
+     46.5
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier7_cheeks",
+    "offset_logical": [
+     0.0,
+     20.85
+    ],
+    "size_logical": [
+     125.0,
+     27.5
+    ]
+   }
+  }
+ },
+ "tier8": {
+  "sprite_size_px": 542,
+  "logical_radius": 82,
+  "layers": {
+   "body": {
+    "atlas": "tier8_body",
+    "offset_logical": [
+     0.0,
+     -0.25
+    ],
+    "size_logical": [
+     166.0,
+     166.5
+    ]
+   },
+   "outline": {
+    "atlas": "tier8_outline",
+    "offset_logical": [
+     0.0,
+     15.25
+    ],
+    "size_logical": [
+     166.0,
+     135.5
+    ]
+   },
+   "highlight": {
+    "atlas": "tier8_highlight",
+    "offset_logical": [
+     -47.5,
+     -37.75
+    ],
+    "size_logical": [
+     35.0,
+     34.5
+    ]
+   },
+   "headpiece": {
+    "atlas": "tier8_headpiece",
+    "offset_logical": [
+     -0.5,
+     -92.0
+    ],
+    "size_logical": [
+     152.0,
+     84.0
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "tier8_eyes_default",
+    "offset_logical": [
+     0.0,
+     4.1
+    ],
+    "size_logical": [
+     108.0,
+     57.0
+    ]
+   },
+   "closed": {
+    "atlas": "tier8_eyes_closed",
+    "offset_logical": [
+     0.0,
+     4.1
+    ],
+    "size_logical": [
+     108.0,
+     57.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier8_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     4.1
+    ],
+    "size_logical": [
+     108.0,
+     57.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier8_eyes_scared",
+    "offset_logical": [
+     0.0,
+     4.1
+    ],
+    "size_logical": [
+     108.0,
+     57.0
+    ]
+   }
+  },
+  "brows": {
+   "default": {
+    "atlas": "tier8_brows_default",
+    "offset_logical": [
+     0.0,
+     -18.05
+    ],
+    "size_logical": [
+     102.5,
+     48.5
+    ]
+   },
+   "surprised": {
+    "atlas": "tier8_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -18.05
+    ],
+    "size_logical": [
+     102.5,
+     48.5
+    ]
+   },
+   "scared": {
+    "atlas": "tier8_brows_scared",
+    "offset_logical": [
+     0.0,
+     -18.05
+    ],
+    "size_logical": [
+     102.5,
+     48.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "tier8_mouth_default",
+    "offset_logical": [
+     0.0,
+     34.65
+    ],
+    "size_logical": [
+     61.5,
+     55.0
+    ]
+   },
+   "smile": {
+    "atlas": "tier8_mouth_smile",
+    "offset_logical": [
+     0.0,
+     34.65
+    ],
+    "size_logical": [
+     61.5,
+     55.0
+    ]
+   },
+   "surprised": {
+    "atlas": "tier8_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     34.65
+    ],
+    "size_logical": [
+     61.5,
+     55.0
+    ]
+   },
+   "scared": {
+    "atlas": "tier8_mouth_scared",
+    "offset_logical": [
+     0.0,
+     34.65
+    ],
+    "size_logical": [
+     61.5,
+     55.0
+    ]
+   }
+  },
+  "extras": {
+   "cheeks": {
+    "atlas": "tier8_cheeks",
+    "offset_logical": [
+     0.0,
+     24.75
+    ],
+    "size_logical": [
+     148.5,
+     33.0
+    ]
+   }
+  }
+ },
+ "explosion": {
+  "sprite_size_px": 206,
+  "logical_radius": 31,
+  "layers": {
+   "body": {
+    "atlas": "explosion_body",
+    "offset_logical": [
+     0.0,
+     -0.5
+    ],
+    "size_logical": [
+     64.0,
+     64.0
+    ]
+   },
+   "outline": {
+    "atlas": "explosion_outline",
+    "offset_logical": [
+     0.0,
+     -0.25
+    ],
+    "size_logical": [
+     64.0,
+     63.5
+    ]
+   },
+   "highlight": {
+    "atlas": "explosion_highlight",
+    "offset_logical": [
+     -16.0,
+     -17.25
+    ],
+    "size_logical": [
+     14.0,
+     13.5
+    ]
+   },
+   "headpiece": {
+    "atlas": "explosion_headpiece",
+    "offset_logical": [
+     5.75,
+     -40.75
+    ],
+    "size_logical": [
+     21.5,
+     19.5
+    ]
+   }
+  },
+  "eyes": {
+   "default": {
+    "atlas": "explosion_eyes_default",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     41.0,
+     21.5
+    ]
+   },
+   "closed": {
+    "atlas": "explosion_eyes_closed",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     41.0,
+     21.5
+    ]
+   },
+   "surprised": {
+    "atlas": "explosion_eyes_surprised",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     41.0,
+     21.5
+    ]
+   },
+   "scared": {
+    "atlas": "explosion_eyes_scared",
+    "offset_logical": [
+     0.0,
+     1.6
+    ],
+    "size_logical": [
+     41.0,
+     21.5
+    ]
+   }
+  },
+  "brows": {
+   "default": {
+    "atlas": "explosion_brows_default",
+    "offset_logical": [
+     0.0,
+     -6.9
+    ],
+    "size_logical": [
+     39.0,
+     18.5
+    ]
+   },
+   "surprised": {
+    "atlas": "explosion_brows_surprised",
+    "offset_logical": [
+     0.0,
+     -6.9
+    ],
+    "size_logical": [
+     39.0,
+     18.5
+    ]
+   },
+   "scared": {
+    "atlas": "explosion_brows_scared",
+    "offset_logical": [
+     0.0,
+     -6.9
+    ],
+    "size_logical": [
+     39.0,
+     18.5
+    ]
+   }
+  },
+  "mouth": {
+   "default": {
+    "atlas": "explosion_mouth_default",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "smile": {
+    "atlas": "explosion_mouth_smile",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "surprised": {
+    "atlas": "explosion_mouth_surprised",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   },
+   "scared": {
+    "atlas": "explosion_mouth_scared",
+    "offset_logical": [
+     0.0,
+     13.25
+    ],
+    "size_logical": [
+     23.5,
+     21.0
+    ]
+   }
+  },
+  "extras": {}
+ },
+ "_meta": {
+  "version": 2,
+  "board_logical": [
+   360,
+   640
+  ],
+  "sprite_to_logical": 0.5,
+  "coordinates": "offset_logical = centre of the part frame relative to the BODY CENTER (= canvas centre of the jelly sprite) in logical px, +x right, +y down. Same offsets hold for every tier radius (already scaled per tier).",
+  "draw_order": [
+   "body",
+   "outline",
+   "highlight",
+   "headpiece",
+   "extras.cheeks",
+   "extras.sweat",
+   "eyes.<state>",
+   "mouth.<state>",
+   "brows.<state>"
+  ],
+  "wings_note": "tier7 wings are part of headpiece layer (drawn over body rim, they sit outside the body disk).",
+  "eye_states": [
+   "default",
+   "closed",
+   "surprised",
+   "scared"
+  ],
+  "mouth_states": [
+   "default",
+   "smile",
+   "surprised",
+   "scared"
+  ],
+  "brow_states": [
+   "default",
+   "surprised",
+   "scared"
+  ],
+  "blink": "swap eyes.default <-> eyes.closed (brows stay).",
+  "atlas": "atlas/atlas.json (keys = atlas field)"
+ }
+}

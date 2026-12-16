@@ -1,0 +1,3549 @@
+{
+ "_meta": {
+  "version": 2,
+  "units": "frame x,y,w,h in atlas pixels (2x art). logical px = sprite px * 0.5 on the 360x640 board.",
+  "pivot": "normalized position inside the frame of the BODY CENTER (jelly/parts) or frame center (ui/logo). May lie outside 0..1 for face parts. Drawing a frame at the body center with its pivot aligned reproduces the original sprite.",
+  "padding_px": 2,
+  "pages": [
+   {
+    "file": "atlas/atlas_game_0.webp",
+    "size": [
+     2048,
+     2048
+    ],
+    "bytes": 298236
+   },
+   {
+    "file": "atlas/atlas_game_1.webp",
+    "size": [
+     2048,
+     2048
+    ],
+    "bytes": 376180
+   },
+   {
+    "file": "atlas/atlas_game_2.webp",
+    "size": [
+     2048,
+     1024
+    ],
+    "bytes": 167020
+   },
+   {
+    "file": "atlas/atlas_parts_0.webp",
+    "size": [
+     2048,
+     1024
+    ],
+    "bytes": 247566
+   }
+  ]
+ },
+ "frames": {
+  "ui_hs_burst": {
+   "page": "atlas_game_0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 720,
+   "h": 720,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    360.0,
+    360.0
+   ],
+   "role": "hs_layer",
+   "anim": "rotate slowly 360deg/12s behind crown, alpha pulse; pivot centre"
+  },
+  "logo_en": {
+   "page": "atlas_game_0.webp",
+   "x": 724,
+   "y": 2,
+   "w": 1315,
+   "h": 654,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "logo",
+   "logical_size": [
+    657.5,
+    327.0
+   ]
+  },
+  "logo_ko": {
+   "page": "atlas_game_0.webp",
+   "x": 2,
+   "y": 724,
+   "w": 1030,
+   "h": 594,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "logo",
+   "logical_size": [
+    515.0,
+    297.0
+   ]
+  },
+  "ui_card": {
+   "page": "atlas_game_0.webp",
+   "x": 1034,
+   "y": 724,
+   "w": 580,
+   "h": 588,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    290.0,
+    294.0
+   ],
+   "role": "nineslice",
+   "slice_px": [
+    84,
+    84,
+    84,
+    92
+   ]
+  },
+  "ui_card_gold": {
+   "page": "atlas_game_0.webp",
+   "x": 2,
+   "y": 1320,
+   "w": 580,
+   "h": 588,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    290.0,
+    294.0
+   ],
+   "role": "nineslice",
+   "slice_px": [
+    84,
+    84,
+    84,
+    92
+   ]
+  },
+  "tier8": {
+   "page": "atlas_game_0.webp",
+   "x": 584,
+   "y": 1320,
+   "w": 542,
+   "h": 542,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    271.0,
+    271.0
+   ],
+   "logical_radius": 82,
+   "collision_radius_sprite_px": 164
+  },
+  "tier8_nobrow": {
+   "page": "atlas_game_0.webp",
+   "x": 1128,
+   "y": 1320,
+   "w": 542,
+   "h": 542,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    271.0,
+    271.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_bomb_aim_ring": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 524,
+   "h": 524,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    262.0,
+    262.0
+   ],
+   "role": "aim_ring",
+   "drawn_radius": 130,
+   "logical_radius_drawn": 130,
+   "ring_outer_edge_radius_sprite_px": 260,
+   "radius_source": "purchased bomb blast radius 130 logical (explosion jelly 110 is separate)",
+   "pivot_note": "centre = blast centre; scale = blast_radius/drawn_radius",
+   "anim": "pulse scale 0.96-1.04 @ ~1.2Hz; outer slow rotate optional; parts share the same centre",
+   "stroke_outer_radius": 130,
+   "stroke_outer_radius_sprite_px": 260,
+   "note": "v2 tight frame: outer navy stroke edge is exactly at drawn_radius; outline/tick/dot sizes identical to the old r170 version (old files: ui/_old_r170/)"
+  },
+  "ui_bomb_aim_ring_outer": {
+   "page": "atlas_game_1.webp",
+   "x": 528,
+   "y": 2,
+   "w": 524,
+   "h": 524,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    262.0,
+    262.0
+   ],
+   "role": "aim_ring_part",
+   "stroke_outer_radius": 130,
+   "drawn_radius": 130,
+   "logical_radius_drawn": 130,
+   "note": "outer band + ticks + faint orange fill; same centre as full"
+  },
+  "tier7": {
+   "page": "atlas_game_1.webp",
+   "x": 1054,
+   "y": 2,
+   "w": 382,
+   "h": 382,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    191.0,
+    191.0
+   ],
+   "logical_radius": 69,
+   "collision_radius_sprite_px": 138
+  },
+  "tier7_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 1438,
+   "y": 2,
+   "w": 382,
+   "h": 382,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    191.0,
+    191.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_jar_frame": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 528,
+   "w": 288,
+   "h": 360,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    144.0,
+    180.0
+   ],
+   "role": "nineslice",
+   "slice_px": [
+    100,
+    56,
+    100,
+    100
+   ]
+  },
+  "tier6": {
+   "page": "atlas_game_1.webp",
+   "x": 292,
+   "y": 528,
+   "w": 294,
+   "h": 294,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    147.0,
+    147.0
+   ],
+   "logical_radius": 58,
+   "collision_radius_sprite_px": 116
+  },
+  "tier6_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 588,
+   "y": 528,
+   "w": 294,
+   "h": 294,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    147.0,
+    147.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "tier5": {
+   "page": "atlas_game_1.webp",
+   "x": 884,
+   "y": 528,
+   "w": 272,
+   "h": 272,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    136.0,
+    136.0
+   ],
+   "logical_radius": 48,
+   "collision_radius_sprite_px": 96
+  },
+  "tier5_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 1158,
+   "y": 528,
+   "w": 272,
+   "h": 272,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    136.0,
+    136.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_bomb_aim_ring_inner": {
+   "page": "atlas_game_1.webp",
+   "x": 1432,
+   "y": 528,
+   "w": 264,
+   "h": 264,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    132.0,
+    132.0
+   ],
+   "role": "aim_ring_part",
+   "stroke_outer_radius": 65.0,
+   "drawn_radius": 65.0,
+   "logical_radius_drawn": 65.0,
+   "note": "inner half-radius ring"
+  },
+  "ui_hs_crown": {
+   "page": "atlas_game_1.webp",
+   "x": 1698,
+   "y": 528,
+   "w": 320,
+   "h": 250,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    160.0,
+    125.0
+   ],
+   "role": "hs_layer",
+   "anim": "scale-pop from 0 + slight wobble; sparkles on gems; pivot bottom-centre"
+  },
+  "tier4": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 890,
+   "w": 238,
+   "h": 238,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    119.0,
+    119.0
+   ],
+   "logical_radius": 39,
+   "collision_radius_sprite_px": 78
+  },
+  "tier4_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 242,
+   "y": 890,
+   "w": 238,
+   "h": 238,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    119.0,
+    119.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "explosion": {
+   "page": "atlas_game_1.webp",
+   "x": 482,
+   "y": 890,
+   "w": 206,
+   "h": 206,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    103.0,
+    103.0
+   ],
+   "logical_radius": 31,
+   "collision_radius_sprite_px": 62
+  },
+  "explosion_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 690,
+   "y": 890,
+   "w": 206,
+   "h": 206,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    103.0,
+    103.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_plate_next": {
+   "page": "atlas_game_1.webp",
+   "x": 898,
+   "y": 890,
+   "w": 176,
+   "h": 184,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    88.0,
+    92.0
+   ]
+  },
+  "ui_btn_retry_lbl_big_n": {
+   "page": "atlas_game_1.webp",
+   "x": 1076,
+   "y": 890,
+   "w": 576,
+   "h": 170,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    85.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    192,
+    22,
+    324,
+    112
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+  },
+  "ui_btn_retry_lbl_big_p": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 1130,
+   "w": 576,
+   "h": 170,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    85.0
+   ]
+  },
+  "ui_btn_bomb_ad_n": {
+   "page": "atlas_game_1.webp",
+   "x": 580,
+   "y": 1130,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    171,
+    22,
+    234,
+    106
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+   "role_note": "pre-run offer \"watch ad -> get bomb\": ad icon left, bomb icon right"
+  },
+  "ui_btn_bomb_ad_p": {
+   "page": "atlas_game_1.webp",
+   "x": 1158,
+   "y": 1130,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ]
+  },
+  "ui_btn_coin_buy_n": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 1302,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    171,
+    22,
+    342,
+    106
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+   "role_note": "coin-price button (continue 150 / pre-run bomb 100): same size/shape/text_rect as ui_btn_continue_ad and ui_btn_bomb_ad; stays blue; coin icon left"
+  },
+  "ui_btn_coin_buy_p": {
+   "page": "atlas_game_1.webp",
+   "x": 580,
+   "y": 1302,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ]
+  },
+  "ui_btn_continue_ad_n": {
+   "page": "atlas_game_1.webp",
+   "x": 1158,
+   "y": 1302,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    171,
+    22,
+    342,
+    106
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "number-free and text-free; draw label/price in code. In _p the face is 8px lower",
+   "role_note": "gameover continue (rewarded ad): same size/shape/text_rect as ui_btn_coin_buy; ORANGE primary; small white ad icon left; label by code",
+   "badge_anchor_px": [
+    540,
+    22
+   ],
+   "badge_scale": 1.0
+  },
+  "ui_btn_continue_ad_p": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 1466,
+   "w": 576,
+   "h": 162,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    81.0
+   ]
+  },
+  "tier3": {
+   "page": "atlas_game_1.webp",
+   "x": 580,
+   "y": 1466,
+   "w": 160,
+   "h": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    80.0,
+    80.0
+   ],
+   "logical_radius": 31,
+   "collision_radius_sprite_px": 62
+  },
+  "tier3_nobrow": {
+   "page": "atlas_game_1.webp",
+   "x": 742,
+   "y": 1466,
+   "w": 160,
+   "h": 160,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    80.0,
+    80.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_btn_ad_boom_n": {
+   "page": "atlas_game_1.webp",
+   "x": 904,
+   "y": 1466,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_ad_boom_p": {
+   "page": "atlas_game_1.webp",
+   "x": 1322,
+   "y": 1466,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_continue_n": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 1630,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_continue_p": {
+   "page": "atlas_game_1.webp",
+   "x": 420,
+   "y": 1630,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_play_n": {
+   "page": "atlas_game_1.webp",
+   "x": 838,
+   "y": 1630,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_play_p": {
+   "page": "atlas_game_1.webp",
+   "x": 1256,
+   "y": 1630,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_retry_n": {
+   "page": "atlas_game_1.webp",
+   "x": 2,
+   "y": 1786,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_retry_p": {
+   "page": "atlas_game_1.webp",
+   "x": 420,
+   "y": 1786,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_wide_blue_n": {
+   "page": "atlas_game_1.webp",
+   "x": 838,
+   "y": 1786,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_wide_blue_p": {
+   "page": "atlas_game_1.webp",
+   "x": 1256,
+   "y": 1786,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_wide_orange_n": {
+   "page": "atlas_game_2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_btn_wide_orange_p": {
+   "page": "atlas_game_2.webp",
+   "x": 420,
+   "y": 2,
+   "w": 416,
+   "h": 154,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    208.0,
+    77.0
+   ]
+  },
+  "ui_hs_ribbon": {
+   "page": "atlas_game_2.webp",
+   "x": 838,
+   "y": 2,
+   "w": 520,
+   "h": 150,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    260.0,
+    75.0
+   ],
+   "role": "hs_layer",
+   "text_rect_px": [
+    96,
+    26,
+    328,
+    70
+   ],
+   "anim": "slide/scale in; text by code"
+  },
+  "ui_btn_mute_off_n": {
+   "page": "atlas_game_2.webp",
+   "x": 1360,
+   "y": 2,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_mute_off_p": {
+   "page": "atlas_game_2.webp",
+   "x": 1498,
+   "y": 2,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_mute_on_n": {
+   "page": "atlas_game_2.webp",
+   "x": 1636,
+   "y": 2,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_mute_on_p": {
+   "page": "atlas_game_2.webp",
+   "x": 1774,
+   "y": 2,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_pause_n": {
+   "page": "atlas_game_2.webp",
+   "x": 2,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_pause_p": {
+   "page": "atlas_game_2.webp",
+   "x": 140,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_retry_sq_n": {
+   "page": "atlas_game_2.webp",
+   "x": 278,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_retry_sq_p": {
+   "page": "atlas_game_2.webp",
+   "x": 416,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_square_blue_n": {
+   "page": "atlas_game_2.webp",
+   "x": 554,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_square_blue_p": {
+   "page": "atlas_game_2.webp",
+   "x": 692,
+   "y": 158,
+   "w": 136,
+   "h": 146,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    68.0,
+    73.0
+   ]
+  },
+  "ui_btn_retry_lbl_n": {
+   "page": "atlas_game_2.webp",
+   "x": 830,
+   "y": 158,
+   "w": 456,
+   "h": 138,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    228.0,
+    69.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    151,
+    19,
+    256,
+    87
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+  },
+  "ui_btn_retry_lbl_p": {
+   "page": "atlas_game_2.webp",
+   "x": 1288,
+   "y": 158,
+   "w": 456,
+   "h": 138,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    228.0,
+    69.0
+   ]
+  },
+  "ui_btn_coin_ad_n": {
+   "page": "atlas_game_2.webp",
+   "x": 2,
+   "y": 306,
+   "w": 576,
+   "h": 130,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    65.0
+   ],
+   "role": "button_label",
+   "text_rect_px": [
+    122,
+    18,
+    347,
+    81
+   ],
+   "face_offset_pressed_px": 8,
+   "note": "text_rect in sprite px (2x); in _p the face is 8px lower"
+  },
+  "ui_btn_coin_ad_p": {
+   "page": "atlas_game_2.webp",
+   "x": 580,
+   "y": 306,
+   "w": 576,
+   "h": 130,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    288.0,
+    65.0
+   ]
+  },
+  "ui_btn_hud_bomb_n": {
+   "page": "atlas_game_2.webp",
+   "x": 1158,
+   "y": 306,
+   "w": 120,
+   "h": 130,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    60.0,
+    65.0
+   ],
+   "role": "button_icon",
+   "face_rect_px": [
+    8,
+    8,
+    104,
+    104
+   ],
+   "badge_anchor_px": [
+    104,
+    16
+   ],
+   "badge_scale": 0.6,
+   "badge_keys": [
+    "ui_badge_count",
+    "ui_badge_count_off"
+   ],
+   "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0)"
+  },
+  "ui_btn_hud_bomb_off": {
+   "page": "atlas_game_2.webp",
+   "x": 1280,
+   "y": 306,
+   "w": 120,
+   "h": 130,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    60.0,
+    65.0
+   ],
+   "role": "button_icon",
+   "face_rect_px": [
+    8,
+    8,
+    104,
+    104
+   ],
+   "badge_anchor_px": [
+    104,
+    16
+   ],
+   "badge_scale": 0.6,
+   "badge_keys": [
+    "ui_badge_count",
+    "ui_badge_count_off"
+   ],
+   "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0); greyed = 0 bombs, disabled"
+  },
+  "ui_btn_hud_bomb_p": {
+   "page": "atlas_game_2.webp",
+   "x": 1402,
+   "y": 306,
+   "w": 120,
+   "h": 130,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    60.0,
+    65.0
+   ],
+   "role": "button_icon",
+   "face_rect_px": [
+    8,
+    16,
+    104,
+    104
+   ],
+   "badge_anchor_px": [
+    104,
+    24
+   ],
+   "badge_scale": 0.6,
+   "badge_keys": [
+    "ui_badge_count",
+    "ui_badge_count_off"
+   ],
+   "note": "icon-only, no ad icon; badge centre at badge_anchor_px (ui_badge_count when >0, ui_badge_count_off at 0); _p face 8px lower"
+  },
+  "ui_ribbon": {
+   "page": "atlas_game_2.webp",
+   "x": 1524,
+   "y": 306,
+   "w": 440,
+   "h": 124,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    220.0,
+    62.0
+   ]
+  },
+  "ui_pill_score": {
+   "page": "atlas_game_2.webp",
+   "x": 2,
+   "y": 438,
+   "w": 360,
+   "h": 120,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    180.0,
+    60.0
+   ]
+  },
+  "tier2": {
+   "page": "atlas_game_2.webp",
+   "x": 364,
+   "y": 438,
+   "w": 116,
+   "h": 116,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    58.0,
+    58.0
+   ],
+   "logical_radius": 24,
+   "collision_radius_sprite_px": 48
+  },
+  "tier2_nobrow": {
+   "page": "atlas_game_2.webp",
+   "x": 482,
+   "y": 438,
+   "w": 116,
+   "h": 116,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    58.0,
+    58.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "ui_icon_boom": {
+   "page": "atlas_game_2.webp",
+   "x": 600,
+   "y": 438,
+   "w": 90,
+   "h": 115,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    45.0,
+    57.5
+   ]
+  },
+  "ui_pill_best": {
+   "page": "atlas_game_2.webp",
+   "x": 692,
+   "y": 438,
+   "w": 280,
+   "h": 108,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    140.0,
+    54.0
+   ]
+  },
+  "ui_pill_coin": {
+   "page": "atlas_game_2.webp",
+   "x": 974,
+   "y": 438,
+   "w": 240,
+   "h": 108,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    120.0,
+    54.0
+   ]
+  },
+  "ui_hs_star": {
+   "page": "atlas_game_2.webp",
+   "x": 1216,
+   "y": 438,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ],
+   "role": "hs_layer",
+   "anim": "twinkle: scale 0->1->0 with rotation 45deg, stagger 80ms"
+  },
+  "ui_hud_coin_chip": {
+   "page": "atlas_game_2.webp",
+   "x": 1314,
+   "y": 438,
+   "w": 252,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    126.0,
+    48.0
+   ],
+   "role": "hud_counter",
+   "text_rect_px": [
+    94,
+    14,
+    140,
+    68
+   ],
+   "text_align": "right",
+   "note": "flat counter pill (coin icon + number drawn by code); no pressed state, not tappable, no bevel/lip"
+  },
+  "ui_icon_ad": {
+   "page": "atlas_game_2.webp",
+   "x": 1568,
+   "y": 438,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_coin": {
+   "page": "atlas_game_2.webp",
+   "x": 1666,
+   "y": 438,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_crown": {
+   "page": "atlas_game_2.webp",
+   "x": 1764,
+   "y": 438,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_forward": {
+   "page": "atlas_game_2.webp",
+   "x": 1862,
+   "y": 438,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_mute_off": {
+   "page": "atlas_game_2.webp",
+   "x": 2,
+   "y": 560,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_mute_on": {
+   "page": "atlas_game_2.webp",
+   "x": 100,
+   "y": 560,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_pause": {
+   "page": "atlas_game_2.webp",
+   "x": 198,
+   "y": 560,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_play": {
+   "page": "atlas_game_2.webp",
+   "x": 296,
+   "y": 560,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_icon_retry": {
+   "page": "atlas_game_2.webp",
+   "x": 394,
+   "y": 560,
+   "w": 96,
+   "h": 96,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    48.0
+   ]
+  },
+  "ui_badge_bomb_carry": {
+   "page": "atlas_game_2.webp",
+   "x": 492,
+   "y": 560,
+   "w": 160,
+   "h": 88,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    80.0,
+    44.0
+   ],
+   "role": "badge",
+   "meaning": "unused bomb is carried over to the next run (bomb icon + arrow), no text"
+  },
+  "ui_badge_count": {
+   "page": "atlas_game_2.webp",
+   "x": 654,
+   "y": 560,
+   "w": 120,
+   "h": 84,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    60.0,
+    42.0
+   ],
+   "role": "badge",
+   "text_rect_px": [
+    10,
+    6,
+    100,
+    52
+   ]
+  },
+  "ui_badge_count_off": {
+   "page": "atlas_game_2.webp",
+   "x": 776,
+   "y": 560,
+   "w": 120,
+   "h": 84,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    60.0,
+    42.0
+   ],
+   "role": "badge",
+   "text_rect_px": [
+    10,
+    6,
+    100,
+    52
+   ]
+  },
+  "tier1": {
+   "page": "atlas_game_2.webp",
+   "x": 898,
+   "y": 560,
+   "w": 80,
+   "h": 80,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly",
+   "logical_size": [
+    40.0,
+    40.0
+   ],
+   "logical_radius": 18,
+   "collision_radius_sprite_px": 36
+  },
+  "tier1_nobrow": {
+   "page": "atlas_game_2.webp",
+   "x": 980,
+   "y": 560,
+   "w": 80,
+   "h": 80,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "jelly_nobrow",
+   "logical_size": [
+    40.0,
+    40.0
+   ],
+   "note": "same canvas/centre as the full sprite; baked eyes+brows(+sweat) cleaned for part overlay"
+  },
+  "fx_crown_shard_a": {
+   "page": "atlas_game_2.webp",
+   "x": 1062,
+   "y": 560,
+   "w": 60,
+   "h": 72,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    30.0,
+    36.0
+   ],
+   "role": "fx",
+   "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+  },
+  "fx_gold_sparkle": {
+   "page": "atlas_game_2.webp",
+   "x": 1124,
+   "y": 560,
+   "w": 64,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    32.0,
+    32.0
+   ],
+   "role": "fx",
+   "anim": "twinkle scale 0->1->0, rotate 45deg",
+   "nominal_logical_size": [
+    32,
+    32
+   ]
+  },
+  "ui_bomb_aim_dot": {
+   "page": "atlas_game_2.webp",
+   "x": 1190,
+   "y": 560,
+   "w": 64,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    32.0,
+    32.0
+   ],
+   "role": "aim_ring_part",
+   "note": "centre dot, same size as before"
+  },
+  "ui_hs_confetti_a": {
+   "page": "atlas_game_2.webp",
+   "x": 1256,
+   "y": 560,
+   "w": 36,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    18.0,
+    32.0
+   ],
+   "role": "hs_layer",
+   "anim": "burst particles: gravity 600px/s2, spin, 1.2s fade"
+  },
+  "ui_hs_confetti_b": {
+   "page": "atlas_game_2.webp",
+   "x": 1294,
+   "y": 560,
+   "w": 36,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    18.0,
+    32.0
+   ]
+  },
+  "ui_hs_confetti_c": {
+   "page": "atlas_game_2.webp",
+   "x": 1332,
+   "y": 560,
+   "w": 36,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    18.0,
+    32.0
+   ]
+  },
+  "ui_hs_confetti_d": {
+   "page": "atlas_game_2.webp",
+   "x": 1370,
+   "y": 560,
+   "w": 36,
+   "h": 64,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    18.0,
+    32.0
+   ]
+  },
+  "fx_crown_shard_b": {
+   "page": "atlas_game_2.webp",
+   "x": 1408,
+   "y": 560,
+   "w": 84,
+   "h": 56,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    42.0,
+    28.0
+   ],
+   "role": "fx",
+   "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+  },
+  "ui_hs_star_s": {
+   "page": "atlas_game_2.webp",
+   "x": 1494,
+   "y": 560,
+   "w": 56,
+   "h": 56,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    28.0,
+    28.0
+   ],
+   "role": "hs_layer"
+  },
+  "ui_gauge_pip_off": {
+   "page": "atlas_game_2.webp",
+   "x": 1552,
+   "y": 560,
+   "w": 48,
+   "h": 48,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    24.0,
+    24.0
+   ]
+  },
+  "ui_gauge_pip_on": {
+   "page": "atlas_game_2.webp",
+   "x": 1602,
+   "y": 560,
+   "w": 48,
+   "h": 48,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    24.0,
+    24.0
+   ]
+  },
+  "fx_crown_shard_c": {
+   "page": "atlas_game_2.webp",
+   "x": 1652,
+   "y": 560,
+   "w": 44,
+   "h": 44,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    22.0,
+    22.0
+   ],
+   "role": "fx",
+   "anim": "burst: random velocity, gravity 600px/s2, spin, fade 0.8s"
+  },
+  "ui_danger_line": {
+   "page": "atlas_game_2.webp",
+   "x": 1698,
+   "y": 560,
+   "w": 96,
+   "h": 24,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    12.0
+   ]
+  },
+  "ui_danger_line_warn": {
+   "page": "atlas_game_2.webp",
+   "x": 1796,
+   "y": 560,
+   "w": 96,
+   "h": 24,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "ui",
+   "logical_size": [
+    48.0,
+    12.0
+   ]
+  },
+  "tier8_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 332,
+   "h": 333,
+   "pivot": [
+    0.5,
+    0.5015
+   ],
+   "kind": "layer"
+  },
+  "tier7_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 336,
+   "y": 2,
+   "w": 282,
+   "h": 280,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "layer"
+  },
+  "tier7_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 620,
+   "y": 2,
+   "w": 274,
+   "h": 280,
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "kind": "layer"
+  },
+  "tier8_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 896,
+   "y": 2,
+   "w": 332,
+   "h": 271,
+   "pivot": [
+    0.5,
+    0.3875
+   ],
+   "kind": "layer"
+  },
+  "tier6_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1230,
+   "y": 2,
+   "w": 236,
+   "h": 237,
+   "pivot": [
+    0.5042,
+    0.5021
+   ],
+   "kind": "layer"
+  },
+  "tier6_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 1468,
+   "y": 2,
+   "w": 235,
+   "h": 237,
+   "pivot": [
+    0.5021,
+    0.5021
+   ],
+   "kind": "layer"
+  },
+  "tier5_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1705,
+   "y": 2,
+   "w": 195,
+   "h": 196,
+   "pivot": [
+    0.5026,
+    0.5
+   ],
+   "kind": "layer"
+  },
+  "tier5_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 337,
+   "w": 195,
+   "h": 196,
+   "pivot": [
+    0.5026,
+    0.5
+   ],
+   "kind": "layer"
+  },
+  "tier7_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 199,
+   "y": 337,
+   "w": 187,
+   "h": 180,
+   "pivot": [
+    0.7219,
+    0.7444
+   ],
+   "kind": "layer"
+  },
+  "tier8_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 388,
+   "y": 337,
+   "w": 304,
+   "h": 168,
+   "pivot": [
+    0.5033,
+    1.5952
+   ],
+   "kind": "layer"
+  },
+  "tier4_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 694,
+   "y": 337,
+   "w": 159,
+   "h": 161,
+   "pivot": [
+    0.4969,
+    0.5031
+   ],
+   "kind": "layer"
+  },
+  "tier4_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 855,
+   "y": 337,
+   "w": 159,
+   "h": 158,
+   "pivot": [
+    0.4969,
+    0.4937
+   ],
+   "kind": "layer"
+  },
+  "tier7_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 1016,
+   "y": 337,
+   "w": 376,
+   "h": 157,
+   "pivot": [
+    0.5,
+    0.6369
+   ],
+   "kind": "layer"
+  },
+  "tier3_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1394,
+   "y": 337,
+   "w": 127,
+   "h": 131,
+   "pivot": [
+    0.5039,
+    0.5115
+   ],
+   "kind": "layer"
+  },
+  "tier3_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 1523,
+   "y": 337,
+   "w": 127,
+   "h": 131,
+   "pivot": [
+    0.5039,
+    0.5115
+   ],
+   "kind": "layer"
+  },
+  "explosion_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1652,
+   "y": 337,
+   "w": 128,
+   "h": 128,
+   "pivot": [
+    0.5,
+    0.5078
+   ],
+   "kind": "layer"
+  },
+  "explosion_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 1782,
+   "y": 337,
+   "w": 128,
+   "h": 127,
+   "pivot": [
+    0.5,
+    0.5039
+   ],
+   "kind": "layer"
+  },
+  "tier8_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 535,
+   "w": 216,
+   "h": 114,
+   "pivot": [
+    0.5,
+    0.4281
+   ],
+   "kind": "face"
+  },
+  "tier8_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 220,
+   "y": 535,
+   "w": 216,
+   "h": 114,
+   "pivot": [
+    0.5,
+    0.4281
+   ],
+   "kind": "face"
+  },
+  "tier8_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 438,
+   "y": 535,
+   "w": 216,
+   "h": 114,
+   "pivot": [
+    0.5,
+    0.4281
+   ],
+   "kind": "face"
+  },
+  "tier8_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 656,
+   "y": 535,
+   "w": 216,
+   "h": 114,
+   "pivot": [
+    0.5,
+    0.4281
+   ],
+   "kind": "face"
+  },
+  "tier8_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 874,
+   "y": 535,
+   "w": 123,
+   "h": 110,
+   "pivot": [
+    0.5,
+    -0.13
+   ],
+   "kind": "face"
+  },
+  "tier8_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 999,
+   "y": 535,
+   "w": 123,
+   "h": 110,
+   "pivot": [
+    0.5,
+    -0.13
+   ],
+   "kind": "face"
+  },
+  "tier8_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1124,
+   "y": 535,
+   "w": 123,
+   "h": 110,
+   "pivot": [
+    0.5,
+    -0.13
+   ],
+   "kind": "face"
+  },
+  "tier8_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1249,
+   "y": 535,
+   "w": 123,
+   "h": 110,
+   "pivot": [
+    0.5,
+    -0.13
+   ],
+   "kind": "face"
+  },
+  "tier2_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1374,
+   "y": 535,
+   "w": 99,
+   "h": 101,
+   "pivot": [
+    0.4949,
+    0.505
+   ],
+   "kind": "layer"
+  },
+  "tier2_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 1475,
+   "y": 535,
+   "w": 99,
+   "h": 101,
+   "pivot": [
+    0.4949,
+    0.505
+   ],
+   "kind": "layer"
+  },
+  "tier8_brows_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1576,
+   "y": 535,
+   "w": 205,
+   "h": 97,
+   "pivot": [
+    0.5,
+    0.8722
+   ],
+   "kind": "face"
+  },
+  "tier8_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1783,
+   "y": 535,
+   "w": 205,
+   "h": 97,
+   "pivot": [
+    0.5,
+    0.8722
+   ],
+   "kind": "face"
+  },
+  "tier8_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 651,
+   "w": 205,
+   "h": 97,
+   "pivot": [
+    0.5,
+    0.8722
+   ],
+   "kind": "face"
+  },
+  "tier7_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 209,
+   "y": 651,
+   "w": 104,
+   "h": 93,
+   "pivot": [
+    0.5,
+    -0.128
+   ],
+   "kind": "face"
+  },
+  "tier7_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 315,
+   "y": 651,
+   "w": 104,
+   "h": 93,
+   "pivot": [
+    0.5,
+    -0.128
+   ],
+   "kind": "face"
+  },
+  "tier7_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 421,
+   "y": 651,
+   "w": 104,
+   "h": 93,
+   "pivot": [
+    0.5,
+    -0.128
+   ],
+   "kind": "face"
+  },
+  "tier7_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 527,
+   "y": 651,
+   "w": 104,
+   "h": 93,
+   "pivot": [
+    0.5,
+    -0.128
+   ],
+   "kind": "face"
+  },
+  "tier7_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 633,
+   "y": 651,
+   "w": 177,
+   "h": 91,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier7_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 812,
+   "y": 651,
+   "w": 177,
+   "h": 91,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier7_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 991,
+   "y": 651,
+   "w": 177,
+   "h": 91,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier7_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1170,
+   "y": 651,
+   "w": 177,
+   "h": 91,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier6_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 1349,
+   "y": 651,
+   "w": 171,
+   "h": 82,
+   "pivot": [
+    0.5556,
+    1.2439
+   ],
+   "kind": "layer"
+  },
+  "tier6_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 1522,
+   "y": 651,
+   "w": 249,
+   "h": 79,
+   "pivot": [
+    0.5743,
+    1.0506
+   ],
+   "kind": "layer"
+  },
+  "tier6_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1773,
+   "y": 651,
+   "w": 87,
+   "h": 78,
+   "pivot": [
+    0.5,
+    -0.1295
+   ],
+   "kind": "face"
+  },
+  "tier6_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 1862,
+   "y": 651,
+   "w": 87,
+   "h": 78,
+   "pivot": [
+    0.5,
+    -0.1295
+   ],
+   "kind": "face"
+  },
+  "tier6_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1951,
+   "y": 651,
+   "w": 87,
+   "h": 78,
+   "pivot": [
+    0.5,
+    -0.1295
+   ],
+   "kind": "face"
+  },
+  "tier6_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 750,
+   "w": 87,
+   "h": 78,
+   "pivot": [
+    0.5,
+    -0.1295
+   ],
+   "kind": "face"
+  },
+  "tier6_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 91,
+   "y": 750,
+   "w": 149,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.4234
+   ],
+   "kind": "face"
+  },
+  "tier6_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 242,
+   "y": 750,
+   "w": 149,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.4234
+   ],
+   "kind": "face"
+  },
+  "tier6_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 393,
+   "y": 750,
+   "w": 149,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.4234
+   ],
+   "kind": "face"
+  },
+  "tier6_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 544,
+   "y": 750,
+   "w": 149,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.4234
+   ],
+   "kind": "face"
+  },
+  "tier7_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 695,
+   "y": 750,
+   "w": 168,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.8714
+   ],
+   "kind": "face"
+  },
+  "tier7_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 865,
+   "y": 750,
+   "w": 168,
+   "h": 77,
+   "pivot": [
+    0.5,
+    0.8714
+   ],
+   "kind": "face"
+  },
+  "tier1_body": {
+   "page": "atlas_parts_0.webp",
+   "x": 1035,
+   "y": 750,
+   "w": 75,
+   "h": 75,
+   "pivot": [
+    0.4933,
+    0.4933
+   ],
+   "kind": "layer"
+  },
+  "tier1_outline": {
+   "page": "atlas_parts_0.webp",
+   "x": 1112,
+   "y": 750,
+   "w": 75,
+   "h": 75,
+   "pivot": [
+    0.4933,
+    0.4933
+   ],
+   "kind": "layer"
+  },
+  "tier8_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 1189,
+   "y": 750,
+   "w": 70,
+   "h": 69,
+   "pivot": [
+    1.8571,
+    1.5942
+   ],
+   "kind": "layer"
+  },
+  "tier5_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1261,
+   "y": 750,
+   "w": 127,
+   "h": 67,
+   "pivot": [
+    0.5,
+    0.4269
+   ],
+   "kind": "face"
+  },
+  "tier5_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 1390,
+   "y": 750,
+   "w": 127,
+   "h": 67,
+   "pivot": [
+    0.5,
+    0.4269
+   ],
+   "kind": "face"
+  },
+  "tier5_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1519,
+   "y": 750,
+   "w": 127,
+   "h": 67,
+   "pivot": [
+    0.5,
+    0.4269
+   ],
+   "kind": "face"
+  },
+  "tier5_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1648,
+   "y": 750,
+   "w": 127,
+   "h": 67,
+   "pivot": [
+    0.5,
+    0.4269
+   ],
+   "kind": "face"
+  },
+  "tier8_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 830,
+   "w": 297,
+   "h": 66,
+   "pivot": [
+    0.5,
+    -0.25
+   ],
+   "kind": "face"
+  },
+  "tier5_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 301,
+   "y": 830,
+   "w": 72,
+   "h": 65,
+   "pivot": [
+    0.5,
+    -0.1262
+   ],
+   "kind": "face"
+  },
+  "tier5_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 375,
+   "y": 830,
+   "w": 72,
+   "h": 65,
+   "pivot": [
+    0.5,
+    -0.1262
+   ],
+   "kind": "face"
+  },
+  "tier5_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 449,
+   "y": 830,
+   "w": 72,
+   "h": 65,
+   "pivot": [
+    0.5,
+    -0.1262
+   ],
+   "kind": "face"
+  },
+  "tier5_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 523,
+   "y": 830,
+   "w": 72,
+   "h": 65,
+   "pivot": [
+    0.5,
+    -0.1262
+   ],
+   "kind": "face"
+  },
+  "tier6_brows_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 597,
+   "y": 830,
+   "w": 142,
+   "h": 65,
+   "pivot": [
+    0.5,
+    0.8708
+   ],
+   "kind": "face"
+  },
+  "tier6_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 741,
+   "y": 830,
+   "w": 142,
+   "h": 65,
+   "pivot": [
+    0.5,
+    0.8708
+   ],
+   "kind": "face"
+  },
+  "tier6_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 885,
+   "y": 830,
+   "w": 142,
+   "h": 65,
+   "pivot": [
+    0.5,
+    0.8708
+   ],
+   "kind": "face"
+  },
+  "tier5_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1029,
+   "y": 830,
+   "w": 120,
+   "h": 57,
+   "pivot": [
+    0.5,
+    0.8719
+   ],
+   "kind": "face"
+  },
+  "tier5_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1151,
+   "y": 830,
+   "w": 120,
+   "h": 57,
+   "pivot": [
+    0.5,
+    0.8719
+   ],
+   "kind": "face"
+  },
+  "tier7_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 1273,
+   "y": 830,
+   "w": 250,
+   "h": 55,
+   "pivot": [
+    0.5,
+    -0.2582
+   ],
+   "kind": "face"
+  },
+  "tier4_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1525,
+   "y": 830,
+   "w": 59,
+   "h": 53,
+   "pivot": [
+    0.5,
+    -0.1264
+   ],
+   "kind": "face"
+  },
+  "tier4_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 1586,
+   "y": 830,
+   "w": 59,
+   "h": 53,
+   "pivot": [
+    0.5,
+    -0.1264
+   ],
+   "kind": "face"
+  },
+  "tier4_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1647,
+   "y": 830,
+   "w": 59,
+   "h": 53,
+   "pivot": [
+    0.5,
+    -0.1264
+   ],
+   "kind": "face"
+  },
+  "tier4_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1708,
+   "y": 830,
+   "w": 59,
+   "h": 53,
+   "pivot": [
+    0.5,
+    -0.1264
+   ],
+   "kind": "face"
+  },
+  "tier5_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 1769,
+   "y": 830,
+   "w": 121,
+   "h": 53,
+   "pivot": [
+    0.6033,
+    1.4717
+   ],
+   "kind": "layer"
+  },
+  "tier4_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1892,
+   "y": 830,
+   "w": 101,
+   "h": 52,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier4_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 898,
+   "w": 101,
+   "h": 52,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier4_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 105,
+   "y": 898,
+   "w": 101,
+   "h": 52,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier4_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 208,
+   "y": 898,
+   "w": 101,
+   "h": 52,
+   "pivot": [
+    0.5,
+    0.4231
+   ],
+   "kind": "face"
+  },
+  "tier5_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 311,
+   "y": 898,
+   "w": 155,
+   "h": 51,
+   "pivot": [
+    0.5032,
+    2.6275
+   ],
+   "kind": "layer"
+  },
+  "tier6_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 468,
+   "y": 898,
+   "w": 210,
+   "h": 46,
+   "pivot": [
+    0.5,
+    -0.263
+   ],
+   "kind": "face"
+  },
+  "tier4_brows_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 680,
+   "y": 898,
+   "w": 95,
+   "h": 44,
+   "pivot": [
+    0.5,
+    0.8705
+   ],
+   "kind": "face"
+  },
+  "tier4_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 777,
+   "y": 898,
+   "w": 95,
+   "h": 44,
+   "pivot": [
+    0.5,
+    0.8705
+   ],
+   "kind": "face"
+  },
+  "tier4_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 874,
+   "y": 898,
+   "w": 95,
+   "h": 44,
+   "pivot": [
+    0.5,
+    0.8705
+   ],
+   "kind": "face"
+  },
+  "explosion_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 971,
+   "y": 898,
+   "w": 82,
+   "h": 43,
+   "pivot": [
+    0.5,
+    0.4256
+   ],
+   "kind": "face"
+  },
+  "explosion_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 1055,
+   "y": 898,
+   "w": 82,
+   "h": 43,
+   "pivot": [
+    0.5,
+    0.4256
+   ],
+   "kind": "face"
+  },
+  "explosion_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1139,
+   "y": 898,
+   "w": 82,
+   "h": 43,
+   "pivot": [
+    0.5,
+    0.4256
+   ],
+   "kind": "face"
+  },
+  "explosion_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1223,
+   "y": 898,
+   "w": 82,
+   "h": 43,
+   "pivot": [
+    0.5,
+    0.4256
+   ],
+   "kind": "face"
+  },
+  "tier3_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1307,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "tier3_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 1356,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "tier3_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1405,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "tier3_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1454,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "explosion_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1503,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "explosion_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 1552,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "explosion_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1601,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "explosion_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1650,
+   "y": 898,
+   "w": 47,
+   "h": 42,
+   "pivot": [
+    0.5,
+    -0.131
+   ],
+   "kind": "face"
+  },
+  "tier3_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1699,
+   "y": 898,
+   "w": 80,
+   "h": 41,
+   "pivot": [
+    0.5,
+    0.422
+   ],
+   "kind": "face"
+  },
+  "tier3_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 1781,
+   "y": 898,
+   "w": 80,
+   "h": 41,
+   "pivot": [
+    0.5,
+    0.422
+   ],
+   "kind": "face"
+  },
+  "tier3_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1863,
+   "y": 898,
+   "w": 80,
+   "h": 41,
+   "pivot": [
+    0.5,
+    0.422
+   ],
+   "kind": "face"
+  },
+  "tier3_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1945,
+   "y": 898,
+   "w": 80,
+   "h": 41,
+   "pivot": [
+    0.5,
+    0.422
+   ],
+   "kind": "face"
+  },
+  "tier4_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 952,
+   "w": 38,
+   "h": 40,
+   "pivot": [
+    1.5789,
+    1.575
+   ],
+   "kind": "layer"
+  },
+  "explosion_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 42,
+   "y": 952,
+   "w": 43,
+   "h": 39,
+   "pivot": [
+    0.2326,
+    2.5897
+   ],
+   "kind": "layer"
+  },
+  "tier5_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 87,
+   "y": 952,
+   "w": 174,
+   "h": 38,
+   "pivot": [
+    0.5,
+    -0.2658
+   ],
+   "kind": "face"
+  },
+  "tier4_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 263,
+   "y": 952,
+   "w": 90,
+   "h": 37,
+   "pivot": [
+    0.4778,
+    3.1351
+   ],
+   "kind": "layer"
+  },
+  "explosion_brows_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 355,
+   "y": 952,
+   "w": 78,
+   "h": 37,
+   "pivot": [
+    0.5,
+    0.873
+   ],
+   "kind": "face"
+  },
+  "explosion_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 435,
+   "y": 952,
+   "w": 78,
+   "h": 37,
+   "pivot": [
+    0.5,
+    0.873
+   ],
+   "kind": "face"
+  },
+  "explosion_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 515,
+   "y": 952,
+   "w": 78,
+   "h": 37,
+   "pivot": [
+    0.5,
+    0.873
+   ],
+   "kind": "face"
+  },
+  "tier1_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 595,
+   "y": 952,
+   "w": 58,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4472
+   ],
+   "kind": "face"
+  },
+  "tier1_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 655,
+   "y": 952,
+   "w": 58,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4472
+   ],
+   "kind": "face"
+  },
+  "tier1_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 715,
+   "y": 952,
+   "w": 58,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4472
+   ],
+   "kind": "face"
+  },
+  "tier1_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 775,
+   "y": 952,
+   "w": 58,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4472
+   ],
+   "kind": "face"
+  },
+  "tier2_eyes_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 835,
+   "y": 952,
+   "w": 66,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4306
+   ],
+   "kind": "face"
+  },
+  "tier2_eyes_closed": {
+   "page": "atlas_parts_0.webp",
+   "x": 903,
+   "y": 952,
+   "w": 66,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4306
+   ],
+   "kind": "face"
+  },
+  "tier2_eyes_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 971,
+   "y": 952,
+   "w": 66,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4306
+   ],
+   "kind": "face"
+  },
+  "tier2_eyes_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1039,
+   "y": 952,
+   "w": 66,
+   "h": 36,
+   "pivot": [
+    0.5,
+    0.4306
+   ],
+   "kind": "face"
+  },
+  "tier3_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1107,
+   "y": 952,
+   "w": 76,
+   "h": 35,
+   "pivot": [
+    0.5,
+    0.8714
+   ],
+   "kind": "face"
+  },
+  "tier3_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1185,
+   "y": 952,
+   "w": 76,
+   "h": 35,
+   "pivot": [
+    0.5,
+    0.8714
+   ],
+   "kind": "face"
+  },
+  "tier2_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1263,
+   "y": 952,
+   "w": 36,
+   "h": 32,
+   "pivot": [
+    0.5,
+    -0.1438
+   ],
+   "kind": "face"
+  },
+  "tier2_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 1301,
+   "y": 952,
+   "w": 36,
+   "h": 32,
+   "pivot": [
+    0.5,
+    -0.1438
+   ],
+   "kind": "face"
+  },
+  "tier2_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1339,
+   "y": 952,
+   "w": 36,
+   "h": 32,
+   "pivot": [
+    0.5,
+    -0.1438
+   ],
+   "kind": "face"
+  },
+  "tier2_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1377,
+   "y": 952,
+   "w": 36,
+   "h": 32,
+   "pivot": [
+    0.5,
+    -0.1438
+   ],
+   "kind": "face"
+  },
+  "tier3_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 1415,
+   "y": 952,
+   "w": 31,
+   "h": 31,
+   "pivot": [
+    1.5484,
+    1.5161
+   ],
+   "kind": "layer"
+  },
+  "tier4_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 1448,
+   "y": 952,
+   "w": 142,
+   "h": 31,
+   "pivot": [
+    0.5,
+    -0.2645
+   ],
+   "kind": "face"
+  },
+  "tier1_brows_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 1592,
+   "y": 952,
+   "w": 55,
+   "h": 30,
+   "pivot": [
+    0.5,
+    0.9033
+   ],
+   "kind": "face"
+  },
+  "tier1_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1649,
+   "y": 952,
+   "w": 55,
+   "h": 30,
+   "pivot": [
+    0.5,
+    0.9033
+   ],
+   "kind": "face"
+  },
+  "tier1_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1706,
+   "y": 952,
+   "w": 55,
+   "h": 30,
+   "pivot": [
+    0.5,
+    0.9033
+   ],
+   "kind": "face"
+  },
+  "tier2_brows_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 1763,
+   "y": 952,
+   "w": 62,
+   "h": 30,
+   "pivot": [
+    0.5,
+    0.8833
+   ],
+   "kind": "face"
+  },
+  "tier2_brows_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 1827,
+   "y": 952,
+   "w": 62,
+   "h": 30,
+   "pivot": [
+    0.5,
+    0.8833
+   ],
+   "kind": "face"
+  },
+  "tier2_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 1891,
+   "y": 952,
+   "w": 82,
+   "h": 27,
+   "pivot": [
+    0.5,
+    2.0741
+   ],
+   "kind": "layer"
+  },
+  "explosion_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 1975,
+   "y": 952,
+   "w": 28,
+   "h": 27,
+   "pivot": [
+    1.6429,
+    1.7778
+   ],
+   "kind": "layer"
+  },
+  "tier2_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 2005,
+   "y": 952,
+   "w": 24,
+   "h": 26,
+   "pivot": [
+    1.5,
+    1.5
+   ],
+   "kind": "layer"
+  },
+  "tier3_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 2,
+   "y": 994,
+   "w": 113,
+   "h": 25,
+   "pivot": [
+    0.5,
+    -0.256
+   ],
+   "kind": "face"
+  },
+  "tier1_mouth_default": {
+   "page": "atlas_parts_0.webp",
+   "x": 117,
+   "y": 994,
+   "w": 27,
+   "h": 24,
+   "pivot": [
+    0.5,
+    -0.1458
+   ],
+   "kind": "face"
+  },
+  "tier1_mouth_smile": {
+   "page": "atlas_parts_0.webp",
+   "x": 146,
+   "y": 994,
+   "w": 27,
+   "h": 24,
+   "pivot": [
+    0.5,
+    -0.1458
+   ],
+   "kind": "face"
+  },
+  "tier1_mouth_surprised": {
+   "page": "atlas_parts_0.webp",
+   "x": 175,
+   "y": 994,
+   "w": 27,
+   "h": 24,
+   "pivot": [
+    0.5,
+    -0.1458
+   ],
+   "kind": "face"
+  },
+  "tier1_mouth_scared": {
+   "page": "atlas_parts_0.webp",
+   "x": 204,
+   "y": 994,
+   "w": 27,
+   "h": 24,
+   "pivot": [
+    0.5,
+    -0.1458
+   ],
+   "kind": "face"
+  },
+  "tier1_highlight": {
+   "page": "atlas_parts_0.webp",
+   "x": 233,
+   "y": 994,
+   "w": 51,
+   "h": 20,
+   "pivot": [
+    0.5294,
+    1.45
+   ],
+   "kind": "layer"
+  },
+  "tier2_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 286,
+   "y": 994,
+   "w": 88,
+   "h": 19,
+   "pivot": [
+    0.5,
+    -0.2737
+   ],
+   "kind": "face"
+  },
+  "tier3_headpiece": {
+   "page": "atlas_parts_0.webp",
+   "x": 376,
+   "y": 994,
+   "w": 36,
+   "h": 17,
+   "pivot": [
+    0.5,
+    4.5882
+   ],
+   "kind": "layer"
+  },
+  "tier1_cheeks": {
+   "page": "atlas_parts_0.webp",
+   "x": 414,
+   "y": 994,
+   "w": 66,
+   "h": 14,
+   "pivot": [
+    0.5,
+    -0.2929
+   ],
+   "kind": "face"
+  },
+  "tier1_sweat": {
+   "page": "atlas_parts_0.webp",
+   "x": 482,
+   "y": 994,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    -1.79,
+    1.5071
+   ],
+   "kind": "face"
+  }
+ }
+}

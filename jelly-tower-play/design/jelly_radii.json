@@ -1,0 +1,339 @@
+{
+ "_meta": {
+  "revision": "2 (2026-12-15): sprites vertically calibrated so body bottom == physics circle bottom (dy=0 in anim/build-art.py), center = canvas center",
+  "status": "PROPOSAL - radii follow anim-config.json tiers[].radius_px (360x640 logical board) and planner ratios; lead/청 may tune after playtest. Explosion radius is a proposal (T3-size, planner ratio 1.7).",
+  "units": {
+   "logical_board_px": [
+    360,
+    640
+   ],
+   "note": "same coordinate space as anim/anim-config.json (explosion blast_radius_px=170, danger_line_y=120, tiers[].radius_px)",
+   "ref_1080_factor": 3,
+   "ref_1080_note": "1080-wide reference playfield = logical x3 (1080x1920)",
+   "sprite_scale": "2x: 1 sprite px = 0.5 logical px = 1/6 px at 1080 reference"
+  },
+  "sprite_conventions": {
+   "canvas": "square, transparent PNG (and WebP in directions/C/webp), centered on the BODY CENTER, so body_center_offset_px is (0,0) by construction (headpieces/fuse extend beyond the body and canvas is padded symmetrically)",
+   "collision_radius_sprite_px": "physics circle = body disc without headpiece/fuse/wings; = 2 x logical radius",
+   "visible_body_radius_sprite_px": "outer edge of body incl. outline = collision radius + 1 sprite px (0.5 logical px) so neighbours visually touch/overlap slightly and never show gaps",
+   "outline": "constant ~3.6 sprite px (1.8 logical px) navy outline on every tier (small tiers got an extra outline pass)",
+   "juice_js_mapping": "drawJelly() draws drawImage(canvas,-d,-d,2d,2d) with d = sp.r + sp.pad (logical px) at ratio j.r/sp.r. Use sp.r = logical_radius_px and sp.pad = juice_pad_logical_px below (pad = canvas half-size in logical px minus radius, covers outline + headpiece). Then the body circle is exactly j.r and headpieces overhang the physics circle.",
+   "mass_note": "suggested mass ~ radius^2 (mass_ratio_vs_tier1)"
+  }
+ },
+ "tier1": {
+  "color_name": "pink",
+  "body_hex_sampled": "#FE8EAE",
+  "name_en": "Shy Pip",
+  "name_ko": "수줍 방울이",
+  "headpiece": "plain tiny round body + sweat drop",
+  "sprite_file": "design/directions/C/jelly_01.png",
+  "sprite_webp": "design/directions/C/webp/jelly_01.webp",
+  "sprite_size_px": [
+   80,
+   80
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 36,
+  "visible_body_radius_sprite_px": 37.0,
+  "measured_visible_radius_px": 36.3,
+  "extent_from_body_center_px": {
+   "left": 37.0,
+   "right": 37.0,
+   "top": 37.0,
+   "bottom": 37.0
+  },
+  "logical_radius_px": 18,
+  "radius_scale_vs_tier1": 1.0,
+  "mass_ratio_vs_tier1": 1.0,
+  "ref1080_radius_px": 54,
+  "ref1080_diameter_px": 108,
+  "juice_pad_logical_px": 2.0,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_01_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_01_nobrow.webp"
+ },
+ "tier2": {
+  "color_name": "orange",
+  "body_hex_sampled": "#FE8204",
+  "name_en": "Mew Bounce",
+  "name_ko": "뽀잉냥",
+  "headpiece": "two small round cat ears",
+  "sprite_file": "design/directions/C/jelly_02.png",
+  "sprite_webp": "design/directions/C/webp/jelly_02.webp",
+  "sprite_size_px": [
+   116,
+   116
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 48,
+  "visible_body_radius_sprite_px": 49.0,
+  "measured_visible_radius_px": 48.6,
+  "extent_from_body_center_px": {
+   "left": 48.0,
+   "right": 48.0,
+   "top": 56.0,
+   "bottom": 48.0
+  },
+  "logical_radius_px": 24,
+  "radius_scale_vs_tier1": 1.33,
+  "mass_ratio_vs_tier1": 1.78,
+  "ref1080_radius_px": 72,
+  "ref1080_diameter_px": 144,
+  "juice_pad_logical_px": 5.0,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_02_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_02_nobrow.webp"
+ },
+ "tier3": {
+  "color_name": "yellow",
+  "body_hex_sampled": "#FEDA0C",
+  "name_en": "Cheeky Tuft",
+  "name_ko": "장난 삐삐",
+  "headpiece": "small 3-strand hair tuft",
+  "sprite_file": "design/directions/C/jelly_03.png",
+  "sprite_webp": "design/directions/C/webp/jelly_03.webp",
+  "sprite_size_px": [
+   160,
+   160
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 62,
+  "visible_body_radius_sprite_px": 63.0,
+  "measured_visible_radius_px": 62.6,
+  "extent_from_body_center_px": {
+   "left": 63.0,
+   "right": 61.0,
+   "top": 78.0,
+   "bottom": 62.0
+  },
+  "logical_radius_px": 31,
+  "radius_scale_vs_tier1": 1.72,
+  "mass_ratio_vs_tier1": 2.97,
+  "ref1080_radius_px": 93,
+  "ref1080_diameter_px": 186,
+  "juice_pad_logical_px": 9.0,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_03_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_03_nobrow.webp"
+ },
+ "tier4": {
+  "color_name": "lime",
+  "body_hex_sampled": "#9DD823",
+  "name_en": "Sprout Smirk",
+  "name_ko": "새싹 능청이",
+  "headpiece": "two-leaf sprout",
+  "sprite_file": "design/directions/C/jelly_04.png",
+  "sprite_webp": "design/directions/C/webp/jelly_04.webp",
+  "sprite_size_px": [
+   238,
+   238
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 78,
+  "visible_body_radius_sprite_px": 79.0,
+  "measured_visible_radius_px": 78.8,
+  "extent_from_body_center_px": {
+   "left": 79.0,
+   "right": 79.0,
+   "top": 117.0,
+   "bottom": 79.0
+  },
+  "logical_radius_px": 39,
+  "radius_scale_vs_tier1": 2.17,
+  "mass_ratio_vs_tier1": 4.69,
+  "ref1080_radius_px": 117,
+  "ref1080_diameter_px": 234,
+  "juice_pad_logical_px": 20.5,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_04_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_04_nobrow.webp"
+ },
+ "tier5": {
+  "color_name": "mint",
+  "body_hex_sampled": "#54DCC3",
+  "name_en": "Zippy Antenna",
+  "name_ko": "반짝 더듬이",
+  "headpiece": "two ball-tip antennae",
+  "sprite_file": "design/directions/C/jelly_05.png",
+  "sprite_webp": "design/directions/C/webp/jelly_05.webp",
+  "sprite_size_px": [
+   272,
+   272
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 96,
+  "visible_body_radius_sprite_px": 97.0,
+  "measured_visible_radius_px": 96.9,
+  "extent_from_body_center_px": {
+   "left": 97.0,
+   "right": 96.0,
+   "top": 134.0,
+   "bottom": 96.0
+  },
+  "logical_radius_px": 48,
+  "radius_scale_vs_tier1": 2.67,
+  "mass_ratio_vs_tier1": 7.11,
+  "ref1080_radius_px": 144,
+  "ref1080_diameter_px": 288,
+  "juice_pad_logical_px": 20.0,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_05_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_05_nobrow.webp"
+ },
+ "tier6": {
+  "color_name": "indigo",
+  "body_hex_sampled": "#4A41B8",
+  "name_en": "Headband Hero",
+  "name_ko": "불끈 머리띠",
+  "headpiece": "red-white headband with knot",
+  "sprite_file": "design/directions/C/jelly_06.png",
+  "sprite_webp": "design/directions/C/webp/jelly_06.webp",
+  "sprite_size_px": [
+   294,
+   294
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 116,
+  "visible_body_radius_sprite_px": 117.0,
+  "measured_visible_radius_px": 116.6,
+  "extent_from_body_center_px": {
+   "left": 144.0,
+   "right": 116.0,
+   "top": 119.0,
+   "bottom": 117.0
+  },
+  "logical_radius_px": 58,
+  "radius_scale_vs_tier1": 3.22,
+  "mass_ratio_vs_tier1": 10.38,
+  "ref1080_radius_px": 174,
+  "ref1080_diameter_px": 348,
+  "juice_pad_logical_px": 15.5,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_06_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_06_nobrow.webp"
+ },
+ "tier7": {
+  "color_name": "violet",
+  "body_hex_sampled": "#DEABF5",
+  "name_en": "Angel Whisper",
+  "name_ko": "살랑 날개",
+  "headpiece": "white wings on both sides + small gold star clip",
+  "sprite_file": "design/directions/C/jelly_07.png",
+  "sprite_webp": "design/directions/C/webp/jelly_07.webp",
+  "sprite_size_px": [
+   382,
+   382
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 138,
+  "visible_body_radius_sprite_px": 139.0,
+  "measured_visible_radius_px": null,
+  "extent_from_body_center_px": {
+   "left": 188.0,
+   "right": 188.0,
+   "top": 139.0,
+   "bottom": 139.0
+  },
+  "logical_radius_px": 69,
+  "radius_scale_vs_tier1": 3.83,
+  "mass_ratio_vs_tier1": 14.69,
+  "ref1080_radius_px": 207,
+  "ref1080_diameter_px": 414,
+  "juice_pad_logical_px": 26.5,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_07_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_07_nobrow.webp"
+ },
+ "tier8": {
+  "color_name": "red",
+  "body_hex_sampled": "#ED1319",
+  "name_en": "Jelly King",
+  "name_ko": "젤리 대왕",
+  "headpiece": "large golden gem crown",
+  "sprite_file": "design/directions/C/jelly_08.png",
+  "sprite_webp": "design/directions/C/webp/jelly_08.webp",
+  "sprite_size_px": [
+   542,
+   542
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 164,
+  "visible_body_radius_sprite_px": 165.0,
+  "measured_visible_radius_px": 165.5,
+  "extent_from_body_center_px": {
+   "left": 166.0,
+   "right": 165.0,
+   "top": 269.0,
+   "bottom": 164.0
+  },
+  "logical_radius_px": 82,
+  "radius_scale_vs_tier1": 4.56,
+  "mass_ratio_vs_tier1": 20.75,
+  "ref1080_radius_px": 246,
+  "ref1080_diameter_px": 492,
+  "juice_pad_logical_px": 53.5,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_08_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_08_nobrow.webp"
+ },
+ "explosion": {
+  "color_name": "navy",
+  "body_hex_sampled": "#1F2956",
+  "name_en": "Boom Jelly",
+  "name_ko": "펑 젤리",
+  "headpiece": "lit braided fuse on top, glowing orange cracks",
+  "sprite_file": "design/directions/C/jelly_bomb.png",
+  "sprite_webp": "design/directions/C/webp/jelly_bomb.webp",
+  "sprite_size_px": [
+   206,
+   206
+  ],
+  "body_center_offset_px": [
+   0,
+   0
+  ],
+  "collision_radius_sprite_px": 62,
+  "visible_body_radius_sprite_px": 63.0,
+  "measured_visible_radius_px": 62.4,
+  "extent_from_body_center_px": {
+   "left": 63.0,
+   "right": 62.0,
+   "top": 101.0,
+   "bottom": 62.0
+  },
+  "logical_radius_px": 31,
+  "radius_scale_vs_tier1": 1.72,
+  "mass_ratio_vs_tier1": 2.97,
+  "ref1080_radius_px": 93,
+  "ref1080_diameter_px": 186,
+  "juice_pad_logical_px": 20.5,
+  "sprite_to_logical_scale": 0.5,
+  "sprite_file_nobrow": "design/directions/C/jelly_bomb_nobrow.png",
+  "sprite_webp_nobrow": "design/directions/C/webp/jelly_bomb_nobrow.webp"
+ }
+}

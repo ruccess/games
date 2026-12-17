@@ -12,7 +12,7 @@ import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
-import { canvasBacking, coinFlyTarget, cssZoomFactor, fitLogoGroup, opaqueBounds, placeBoardIn, playHudLayout, visibleCanvasSize, wordmarkGlyphBounds } from "./layout.js";
+import { canvasBacking, classifyLogoParts, coinFlyTarget, componentIds, composeWordmark, cssZoomFactor, fitLogoGroup, opaqueBounds, placeBoardIn, playHudLayout, visibleCanvasSize } from "./layout.js";
 import { BOMB_CHIP, drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
@@ -1401,6 +1401,29 @@ function homeBox(spec, fallback) {
   return [box.x, box.y, box.w, box.h];
 }
 const logoInkCache = new Map();
+function pieceCanvas(frameW, data, ids, src) {
+  const canvas = document.createElement("canvas");
+  canvas.width = src.w;
+  canvas.height = src.h;
+  const g = canvas.getContext("2d");
+  const image = g.createImageData(src.w, src.h);
+  const out = image.data;
+  for (let y = 0; y < src.h; y++) {
+    for (let x = 0; x < src.w; x++) {
+      const sx = src.x + x;
+      const sy = src.y + y;
+      if (ids[sy * frameW + sx] !== src.id) continue;
+      const from = (sy * frameW + sx) * 4;
+      const to = (y * src.w + x) * 4;
+      out[to] = data[from];
+      out[to + 1] = data[from + 1];
+      out[to + 2] = data[from + 2];
+      out[to + 3] = data[from + 3];
+    }
+  }
+  g.putImageData(image, 0, 0);
+  return canvas;
+}
 function frameContent(key) {
   const frame = uiAtlas && uiAtlas.frames[key];
   const img = frame && uiAtlas.pages[frame.page];
@@ -1415,12 +1438,26 @@ function frameContent(key) {
   g.drawImage(img, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
   const data = g.getImageData(0, 0, frame.w, frame.h).data;
   const alphaAt = (x, y) => data[(y * frame.w + x) * 4 + 3];
-  const measured = {
-    content: opaqueBounds(frame.w, frame.h, alphaAt),
-    glyphs: wordmarkGlyphBounds(frame.w, frame.h, alphaAt),
-  };
+  const split = componentIds(frame.w, frame.h, alphaAt);
+  const composed = composeWordmark(classifyLogoParts(split.parts));
+  const measured = composed
+    ? {
+      content: composed.content,
+      glyphs: composed.glyphs,
+      composed,
+      canvases: composed.pieces.map((piece) => pieceCanvas(frame.w, data, split.ids, piece.src)),
+    }
+    : {
+      content: opaqueBounds(frame.w, frame.h, alphaAt),
+      glyphs: null,
+      composed: null,
+      canvases: null,
+    };
   logoInkCache.set(id, measured);
   return measured;
+}
+function mapLogoBox(box, originX, originY, s) {
+  return { x: originX + box.x * s, y: originY + box.y * s, w: box.w * s, h: box.h * s };
 }
 function drawWordmark(key, box) {
   const frame = uiAtlas && uiAtlas.frames[key];
@@ -1430,16 +1467,28 @@ function drawWordmark(key, box) {
     return;
   }
   const measured = frameContent(key);
+  const composed = measured && measured.composed;
   const content = measured ? measured.content : { x: 0, y: 0, w: frame.w, h: frame.h };
-  const glyphs = measured ? measured.glyphs : content;
-  const placed = fitLogoGroup(content, glyphs, frame, { x: box[0], y: box[1], w: box[2], h: box[3] }, {
+  const glyphs = measured && measured.glyphs ? measured.glyphs : content;
+  const sheet = composed ? { w: content.w, h: content.h } : frame;
+  const placed = fitLogoGroup(content, glyphs, sheet, { x: box[0], y: box[1], w: box[2], h: box[3] }, {
     viewW: viewInfo.cssW,
     viewH: viewInfo.cssH,
     boardX: viewInfo.boardX,
     boardY: viewInfo.boardY,
     scale: viewInfo.scale,
+    safe: viewInfo.safe,
+    fontScale: viewInfo.fontScale,
   });
-  drawFrameRect(ctx, uiAtlas, key, placed.x, placed.y, placed.w, placed.h);
+  const s = sheet.w > 0 ? placed.w / sheet.w : 1;
+  if (composed && measured.canvases) {
+    composed.pieces.forEach((piece, index) => {
+      const canvas = measured.canvases[index];
+      ctx.drawImage(canvas, placed.x + piece.x * s, placed.y + piece.y * s, piece.w * s, piece.h * s);
+    });
+  } else {
+    drawFrameRect(ctx, uiAtlas, key, placed.x, placed.y, placed.w, placed.h);
+  }
   logoDraw = {
     key,
     x: placed.x,
@@ -1448,9 +1497,13 @@ function drawWordmark(key, box) {
     h: placed.h,
     sw: frame.w,
     sh: frame.h,
-    fullFrame: true,
+    fullFrame: !composed,
     ink: placed.ink,
     text: placed.text,
+    cat: composed ? mapLogoBox(composed.cat, placed.x, placed.y, s) : null,
+    crown: composed ? mapLogoBox(composed.crown, placed.x, placed.y, s) : null,
+    gap: composed ? composed.gap * s : 0,
+    glyphH: composed ? composed.glyphH * s : placed.text.h,
   };
 }
 function drawHomeMascot(tier, x, top, scale) {
@@ -1766,14 +1819,36 @@ function drawAdCard() {
   ctx.fillText(t(lang, "adMock"), canvas.width / 2, canvas.height / 2);
 }
 
+function readVisibleProbe() {
+  const el = document.getElementById("visible-size");
+  if (!el) return { w: 0, h: 0 };
+  const rect = el.getBoundingClientRect();
+  return { w: rect.width, h: rect.height };
+}
+
+function readFontScale() {
+  const el = document.getElementById("font-probe");
+  if (!el) return 1;
+  const px = parseFloat(getComputedStyle(el).fontSize);
+  return px > 0 ? px / 16 : 1;
+}
+
 function visibleBox() {
   const vv = window.visualViewport;
   const clientW = document.documentElement.clientWidth || window.innerWidth || 1;
   const clientH = document.documentElement.clientHeight || window.innerHeight || 1;
+  const probe = readVisibleProbe();
   const sized = visibleCanvasSize(
     { w: vv && vv.width > 0 ? vv.width : clientW, h: vv && vv.height > 0 ? vv.height : clientH },
     { w: clientW, h: clientH },
     cssZoomFactor(getComputedStyle(document.documentElement).zoom),
+    {
+      innerW: window.innerWidth,
+      innerH: window.innerHeight,
+      dvw: probe.w,
+      dvh: probe.h,
+      vvScale: vv && vv.scale > 0 ? vv.scale : 1,
+    },
   );
   return {
     w: sized.w,
@@ -1816,9 +1891,12 @@ function render() {
   // box paints past the visible viewport, and overflow:hidden crops the logo.
   let cssW = box.w;
   let cssH = box.h;
+  // A scrollbar can make the border box smaller than the viewport. Never adopt
+  // a rect that is larger: that is the phone case where the layout box spills
+  // past the visible screen and overflow:hidden crops the cat.
   if (!(box.zoom > 1.001) && rect.width > 0 && rect.height > 0) {
-    cssW = rect.width;
-    cssH = rect.height;
+    cssW = Math.min(box.w, rect.width);
+    cssH = Math.min(box.h, rect.height);
   }
   const backing = canvasBacking(cssW, cssH, window.devicePixelRatio, fx && fx.quality);
   const dpr = backing.dpr;
@@ -1841,6 +1919,7 @@ function render() {
     dpr,
     zoom: box.zoom,
     safe: placed.safe,
+    fontScale: readFontScale(),
   };
   const ratio = cssW > 0 ? canvas.width / cssW : dpr;
   const { scale, boardX, boardY } = placed;

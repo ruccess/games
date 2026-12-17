@@ -47,13 +47,7 @@ export function placeBoardIn(viewW, viewH, insets) {
   };
 }
 
-/**
- * Canvas CSS size that stays inside the visible viewport.
- * visual is visualViewport, client is documentElement.clientWidth/Height
- * (a classic scrollbar makes client smaller than innerWidth / 100vw).
- * cssZoom is the used CSS zoom (1 for "normal"). Dividing by it keeps a
- * zoomed border box from growing past the viewport and getting cropped.
- */
+/** Used CSS zoom. "normal" and "auto" are 1. A trailing % is a percent. */
 export function cssZoomFactor(raw) {
   if (raw == null) return 1;
   const text = String(raw).trim();
@@ -66,17 +60,48 @@ export function cssZoomFactor(raw) {
   return z;
 }
 
-export function visibleCanvasSize(visual, client, cssZoom) {
-  const vw = Math.max(1, Number(visual && visual.w) || Number(client && client.w) || 1);
-  const vh = Math.max(1, Number(visual && visual.h) || Number(client && client.h) || 1);
-  const cw = Math.max(1, Number(client && client.w) || vw);
-  const ch = Math.max(1, Number(client && client.h) || vh);
+function positiveSize(value) {
+  const n = Number(value);
+  return n > 32 ? n : 0;
+}
+
+/** Smallest reported size, ignoring a near-zero probe that is not a real viewport. */
+function narrowest(values) {
+  const sane = values.filter((value) => value > 0);
+  if (!sane.length) return 0;
+  const max = Math.max(...sane);
+  const believable = sane.filter((value) => value >= max * 0.45);
+  return Math.min(...(believable.length ? believable : sane));
+}
+
+/**
+ * Canvas CSS size that stays inside the visible viewport.
+ * visual is visualViewport, client is documentElement.clientWidth/Height
+ * (a classic scrollbar makes client smaller than innerWidth / 100vw).
+ * cssZoom is the used CSS zoom (1 for "normal"). Dividing by it keeps a
+ * zoomed border box from growing past the viewport and getting cropped.
+ * probe is optional: innerWidth/innerHeight, a 100dvw/100dvh box, and
+ * visualViewport.scale. A phone browser can leave visualViewport at the
+ * layout size while the address bar, display zoom, or text scale shows a
+ * smaller region; the canvas then uses the smallest believable size.
+ */
+export function visibleCanvasSize(visual, client, cssZoom, probe) {
+  const extra = probe || {};
   const zoom = cssZoomFactor(cssZoom);
-  return {
-    w: Math.min(vw, cw) / zoom,
-    h: Math.min(vh, ch) / zoom,
-    zoom,
-  };
+  const vvScale = Number(extra.vvScale) > 1 ? Number(extra.vvScale) : 1;
+  let vw = positiveSize(visual && visual.w) || positiveSize(client && client.w) || 1;
+  let vh = positiveSize(visual && visual.h) || positiveSize(client && client.h) || 1;
+  const innerW = positiveSize(extra.innerW);
+  const innerH = positiveSize(extra.innerH);
+  // Scale is set but the width was not reduced. The screen is a crop of the
+  // layout viewport, and a left-hanging cat is what that crop removes.
+  if (vvScale > 1.01 && innerW && Math.abs(vw - innerW) <= 1) {
+    vw = innerW / vvScale;
+    vh = (innerH || vh) / vvScale;
+  }
+  const w = narrowest([vw, positiveSize(client && client.w), innerW, positiveSize(extra.dvw)]) || vw;
+  const h = narrowest([vh, positiveSize(client && client.h), innerH, positiveSize(extra.dvh)]) || vh;
+  return { w: w / zoom, h: h / zoom, zoom };
 }
 
 /** Alpha bbox of a frame. alphaAt(x, y) is the pixel alpha, 0–255. */
@@ -102,27 +127,28 @@ export function opaqueBounds(width, height, alphaAt) {
 }
 
 /**
- * Opaque components. alphaAt(x, y) is 0–255. Small specks under 80 pixels
- * are dropped by wordmarkGlyphBounds, not here.
+ * Opaque components plus an id map (0 = empty, part.id = index + 1).
+ * alphaAt(x, y) is 0–255. Callers drop specks under 80 pixels.
  */
-export function opaqueComponents(width, height, alphaAt) {
+export function componentIds(width, height, alphaAt) {
   const w = Math.max(0, width | 0);
   const h = Math.max(0, height | 0);
+  const ids = new Uint8Array(w * h);
   const parts = [];
-  if (!w || !h) return parts;
-  const seen = new Uint8Array(w * h);
+  if (!w || !h) return { parts, ids };
   const stack = [];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const start = y * w + x;
-      if (seen[start] || alphaAt(x, y) <= 0) continue;
+      if (ids[start] || alphaAt(x, y) <= 0) continue;
+      const id = parts.length + 1;
       let minX = x;
       let maxX = x;
       let minY = y;
       let maxY = y;
       let n = 0;
       stack.push(x, y);
-      seen[start] = 1;
+      ids[start] = id;
       while (stack.length) {
         const cy = stack.pop();
         const cx = stack.pop();
@@ -137,15 +163,114 @@ export function opaqueComponents(width, height, alphaAt) {
           const ny = next[k + 1];
           if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
           const ni = ny * w + nx;
-          if (seen[ni] || alphaAt(nx, ny) <= 0) continue;
-          seen[ni] = 1;
+          if (ids[ni] || alphaAt(nx, ny) <= 0) continue;
+          ids[ni] = id;
           stack.push(nx, ny);
         }
       }
-      parts.push({ x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, n });
+      parts.push({ id, x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, n });
     }
   }
-  return parts;
+  return { parts, ids };
+}
+
+/** Opaque components. alphaAt(x, y) is 0–255. */
+export function opaqueComponents(width, height, alphaAt) {
+  return componentIds(width, height, alphaAt).parts;
+}
+
+/** Word-space as a fraction of the shorter title word. 0.30 sits inside 0.25–0.35. */
+export const WORD_GAP_RATIO = 0.3;
+/** Cat and crown stay at least this far from the visible edges, in CSS pixels. */
+export const LOGO_EDGE_PX = 8;
+
+/**
+ * The logo bitmap is five blobs: cat, two title words, the lower word, crown.
+ * Title words are the two largest blobs on the upper row. The cat is the
+ * remaining upper blob. The lower word is the largest lower blob.
+ */
+export function classifyLogoParts(parts) {
+  const solid = (parts || []).filter((part) => part.n >= 80);
+  if (solid.length < 4) return null;
+  const centers = solid.map((part) => part.y + part.h / 2);
+  const split = (Math.min(...centers) + Math.max(...centers)) / 2;
+  const top = solid.filter((part) => part.y + part.h / 2 < split);
+  const bottom = solid.filter((part) => part.y + part.h / 2 >= split);
+  if (top.length < 3 || bottom.length < 2) return null;
+  const words = top.slice().sort((a, b) => b.n - a.n).slice(0, 2).sort((a, b) => a.x - b.x);
+  const cat = top.filter((part) => part !== words[0] && part !== words[1]).sort((a, b) => a.x - b.x)[0];
+  const lower = bottom.slice().sort((a, b) => b.n - a.n)[0];
+  const crown = bottom.filter((part) => part !== lower).sort((a, b) => b.x - a.x)[0];
+  if (!cat || !words[0] || !words[1] || !lower || !crown) return null;
+  return { cat, left: words[0], right: words[1], bottom: lower, crown };
+}
+
+function unionBox(items) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const item of items) {
+    if (item.x < minX) minX = item.x;
+    if (item.y < minY) minY = item.y;
+    if (item.x + item.w > maxX) maxX = item.x + item.w;
+    if (item.y + item.h > maxY) maxY = item.y + item.h;
+  }
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+/**
+ * Rebuild the wordmark so the two title words have a normal word space.
+ * Cat and crown keep the gap they had in the atlas, so they stay attached
+ * to the lettering. Positions are composition pixels, origin at the top-left
+ * of the opaque group. glyphH is the shorter title word; a descender on the
+ * other word does not widen the space.
+ */
+export function composeWordmark(named) {
+  if (!named) return null;
+  const { cat, left, right, bottom, crown } = named;
+  const glyphH = Math.min(left.h, right.h);
+  const gap = Math.max(1, Math.round(glyphH * WORD_GAP_RATIO));
+  const catGap = left.x - (cat.x + cat.w);
+  const crownGap = crown.x - (bottom.x + bottom.w);
+  const yOf = (part) => part.y - left.y;
+  const leftX = cat.w + catGap;
+  const rightX = leftX + left.w + gap;
+  const lineMid = (leftX + rightX + right.w) / 2;
+  const bottomX = lineMid - bottom.w / 2;
+  const raw = [
+    { id: "cat", src: cat, x: 0, y: yOf(cat) },
+    { id: "left", src: left, x: leftX, y: 0 },
+    { id: "right", src: right, x: rightX, y: yOf(right) },
+    { id: "bottom", src: bottom, x: bottomX, y: yOf(bottom) },
+    { id: "crown", src: crown, x: bottomX + bottom.w + crownGap, y: yOf(crown) },
+  ];
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const item of raw) {
+    if (item.x < minX) minX = item.x;
+    if (item.y < minY) minY = item.y;
+  }
+  const pieces = raw.map((item) => ({
+    id: item.id,
+    src: { id: item.src.id, x: item.src.x, y: item.src.y, w: item.src.w, h: item.src.h },
+    x: item.x - minX,
+    y: item.y - minY,
+    w: item.src.w,
+    h: item.src.h,
+  }));
+  const byId = (id) => pieces.find((item) => item.id === id);
+  return {
+    pieces,
+    content: unionBox(pieces),
+    glyphs: unionBox(pieces.filter((item) => item.id !== "cat" && item.id !== "crown")),
+    cat: byId("cat"),
+    crown: byId("crown"),
+    left: byId("left"),
+    right: byId("right"),
+    gap,
+    glyphH,
+  };
 }
 
 /**
@@ -177,9 +302,11 @@ export function wordmarkGlyphBounds(width, height, alphaAt) {
  * Place the logo so the wordmark glyphs are on the viewport's horizontal
  * center. content is the whole opaque group (glyphs plus mascots) and glyphs
  * is the wordmark only; both are source pixels. The title slot picks the
- * preferred size. A mascot that would leave the 4% margin shrinks the group
+ * preferred size. A mascot that would leave the margin shrinks the group
  * around the glyph center instead of sliding the text.
- * slot and the result are logical pixels.
+ * The margin is the larger of 8px and 4% of the viewport, plus the safe-area
+ * inset and any extra from a large system font. slot and the result are
+ * logical pixels.
  */
 export function fitLogoGroup(content, glyphs, frame, slot, view) {
   const viewW = Math.max(1, Number(view.viewW) || 1);
@@ -187,13 +314,20 @@ export function fitLogoGroup(content, glyphs, frame, slot, view) {
   const boardScale = view.scale > 0 ? view.scale : 1;
   const boardX = Number(view.boardX) || 0;
   const boardY = Number(view.boardY) || 0;
-  const marginX = viewW * 0.04;
-  const marginY = viewH * 0.04;
+  const pad = view.safe || {};
+  const fontScale = Number(view.fontScale) > 1 ? Number(view.fontScale) : 1;
+  const fontPad = (fontScale - 1) * 24;
+  const marginX = Math.max(LOGO_EDGE_PX, viewW * 0.04) + fontPad;
+  const marginY = Math.max(LOGO_EDGE_PX, viewH * 0.04) + fontPad;
+  const insetL = Math.max(0, Number(pad.left) || 0);
+  const insetR = Math.max(0, Number(pad.right) || 0);
+  const insetT = Math.max(0, Number(pad.top) || 0);
+  const insetB = Math.max(0, Number(pad.bottom) || 0);
   const safe = {
-    x: (marginX - boardX) / boardScale,
-    y: (marginY - boardY) / boardScale,
-    w: Math.max(1, (viewW - marginX * 2) / boardScale),
-    h: Math.max(1, (viewH - marginY * 2) / boardScale),
+    x: (insetL + marginX - boardX) / boardScale,
+    y: (insetT + marginY - boardY) / boardScale,
+    w: Math.max(1, (viewW - insetL - insetR - marginX * 2) / boardScale),
+    h: Math.max(1, (viewH - insetT - insetB - marginY * 2) / boardScale),
   };
   const cx = Number(content.x) || 0;
   const cy = Number(content.y) || 0;

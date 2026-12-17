@@ -221,26 +221,23 @@ function unionBox(items) {
 
 /**
  * Rebuild the wordmark so the two title words have a normal word space.
- * Cat and crown keep the gap they had in the atlas, so they stay attached
- * to the lettering. Positions are composition pixels, origin at the top-left
- * of the opaque group. glyphH is the shorter title word; a descender on the
- * other word does not widen the space.
+ * The orange cat in front of the first word is left out; its pixels are not
+ * copied. The crown keeps the gap it had from the lower word. Positions are
+ * composition pixels, origin at the top-left of the opaque group. glyphH is
+ * the shorter title word; a descender on the other word does not widen the space.
  */
 export function composeWordmark(named) {
   if (!named) return null;
-  const { cat, left, right, bottom, crown } = named;
+  const { left, right, bottom, crown } = named;
   const glyphH = Math.min(left.h, right.h);
   const gap = Math.max(1, Math.round(glyphH * WORD_GAP_RATIO));
-  const catGap = left.x - (cat.x + cat.w);
   const crownGap = crown.x - (bottom.x + bottom.w);
   const yOf = (part) => part.y - left.y;
-  const leftX = cat.w + catGap;
-  const rightX = leftX + left.w + gap;
-  const lineMid = (leftX + rightX + right.w) / 2;
+  const rightX = left.w + gap;
+  const lineMid = (rightX + right.w) / 2;
   const bottomX = lineMid - bottom.w / 2;
   const raw = [
-    { id: "cat", src: cat, x: 0, y: yOf(cat) },
-    { id: "left", src: left, x: leftX, y: 0 },
+    { id: "left", src: left, x: 0, y: 0 },
     { id: "right", src: right, x: rightX, y: yOf(right) },
     { id: "bottom", src: bottom, x: bottomX, y: yOf(bottom) },
     { id: "crown", src: crown, x: bottomX + bottom.w + crownGap, y: yOf(crown) },
@@ -263,8 +260,8 @@ export function composeWordmark(named) {
   return {
     pieces,
     content: unionBox(pieces),
-    glyphs: unionBox(pieces.filter((item) => item.id !== "cat" && item.id !== "crown")),
-    cat: byId("cat"),
+    glyphs: unionBox(pieces.filter((item) => item.id !== "crown")),
+    cat: null,
     crown: byId("crown"),
     left: byId("left"),
     right: byId("right"),

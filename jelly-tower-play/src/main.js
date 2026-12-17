@@ -1500,7 +1500,7 @@ function drawWordmark(key, box) {
     fullFrame: !composed,
     ink: placed.ink,
     text: placed.text,
-    cat: composed ? mapLogoBox(composed.cat, placed.x, placed.y, s) : null,
+    cat: null,
     crown: composed ? mapLogoBox(composed.crown, placed.x, placed.y, s) : null,
     gap: composed ? composed.gap * s : 0,
     glyphH: composed ? composed.glyphH * s : placed.text.h,

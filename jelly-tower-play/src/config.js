@@ -6,7 +6,7 @@
  */
 import { TUNING, frictionAt } from "./tuning.js";
 
-export const BUILD = "7e";
+export const BUILD = "7f";
 export const BOOM_JELLY_RADIUS = 110;
 export const BOMB_BLAST_RADIUS = TUNING.bomb.radiusPx;
 export const BALANCE = {

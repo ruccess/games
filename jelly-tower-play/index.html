@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Jelly Tower Merge</title>
-  <meta name="jelly-tower-build" content="7e">
+  <meta name="jelly-tower-build" content="7f">
   <style>
     @font-face { font-family: Fredoka; src: url("fonts/Fredoka-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
     @font-face { font-family: "Do Hyeon"; src: url("fonts/DoHyeon-subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -12,11 +12,15 @@
     html, body { margin: 0; width: 100%; height: 100%; background: #A9D6FF; overflow: hidden; position: fixed; inset: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
     canvas { display: block; position: fixed; margin: 0; left: 0; top: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; touch-action: none; }
     #safe-insets { position: fixed; left: 0; top: 0; width: 0; height: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); visibility: hidden; pointer-events: none; }
+    #visible-size { position: fixed; left: 0; top: 0; right: 0; bottom: 0; max-width: 100dvw; max-height: 100dvh; pointer-events: none; visibility: hidden; }
+    #font-probe { position: fixed; font-size: 1rem; visibility: hidden; pointer-events: none; }
   </style>
 </head>
 <body>
   <canvas id="view"></canvas>
   <div id="safe-insets" aria-hidden="true"></div>
+  <div id="visible-size" aria-hidden="true"></div>
+  <span id="font-probe" aria-hidden="true">M</span>
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
   <script src="anim/juice.js"></script>
   <script src="anim/anim-config.js"></script>

@@ -1,4 +1,4 @@
-import { BALANCE, BOARD, BOMB_BLAST_RADIUS, BOOM_JELLY_RADIUS, CFG, SHOP } from "./config.js";
+import { BALANCE, BOARD, BOMB_BLAST_RADIUS, BOOM_JELLY_RADIUS, BUILD, CFG, SHOP } from "./config.js";
 import { TUNING, spawnSpin } from "./tuning.js";
 import { createAds, gameOverMode } from "./ads.js";
 import { applyRadii, chooseTier, dangerState, pileNearDanger, probsFor, roundCoinReward, stepDangerAssist } from "./rules.js";
@@ -12,7 +12,7 @@ import { aimBodies, shotFromSearch } from "./shot.js";
 import { drawFrameRect, drawJarBack as paintJarBack, drawJarFront as paintJarFront } from "./art.js";
 import { hudBombTap, purchaseAllowed } from "./hud.js";
 import { bombsAtCap, clampBombStock, clearPoints, grantBombStock, hintVars, oneMoreLine, overButtonBands, overTouchTarget, settleRoundCoins, shouldStartCharge } from "./round.js";
-import { canvasBacking, coinFlyTarget, cssZoomFactor, fitLogoGroup, opaqueBounds, placeBoardIn, playHudLayout, visibleCanvasSize } from "./layout.js";
+import { canvasBacking, coinFlyTarget, cssZoomFactor, fitLogoGroup, opaqueBounds, placeBoardIn, playHudLayout, visibleCanvasSize, wordmarkGlyphBounds } from "./layout.js";
 import { BOMB_CHIP, drawBombZone, drawRemoveActions, drawRemoveChip, drawRemoveHint, drawRemoveVeil } from "./v7hud.js";
 
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
@@ -1414,9 +1414,13 @@ function frameContent(key) {
   const g = scratch.getContext("2d", { willReadFrequently: true });
   g.drawImage(img, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
   const data = g.getImageData(0, 0, frame.w, frame.h).data;
-  const content = opaqueBounds(frame.w, frame.h, (x, y) => data[(y * frame.w + x) * 4 + 3]);
-  logoInkCache.set(id, content);
-  return content;
+  const alphaAt = (x, y) => data[(y * frame.w + x) * 4 + 3];
+  const measured = {
+    content: opaqueBounds(frame.w, frame.h, alphaAt),
+    glyphs: wordmarkGlyphBounds(frame.w, frame.h, alphaAt),
+  };
+  logoInkCache.set(id, measured);
+  return measured;
 }
 function drawWordmark(key, box) {
   const frame = uiAtlas && uiAtlas.frames[key];
@@ -1425,8 +1429,10 @@ function drawWordmark(key, box) {
     ink("Merge", 180, box[1] + box[3] - 18, 30, "#fff", box[2]);
     return;
   }
-  const content = frameContent(key) || { x: 0, y: 0, w: frame.w, h: frame.h };
-  const placed = fitLogoGroup(content, frame, { x: box[0], y: box[1], w: box[2], h: box[3] }, {
+  const measured = frameContent(key);
+  const content = measured ? measured.content : { x: 0, y: 0, w: frame.w, h: frame.h };
+  const glyphs = measured ? measured.glyphs : content;
+  const placed = fitLogoGroup(content, glyphs, frame, { x: box[0], y: box[1], w: box[2], h: box[3] }, {
     viewW: viewInfo.cssW,
     viewH: viewInfo.cssH,
     boardX: viewInfo.boardX,
@@ -1444,6 +1450,7 @@ function drawWordmark(key, box) {
     sh: frame.h,
     fullFrame: true,
     ink: placed.ink,
+    text: placed.text,
   };
 }
 function drawHomeMascot(tier, x, top, scale) {
@@ -2454,6 +2461,7 @@ window.__JTM = {
   click(id) { if (ACTIONS[id]) ACTIONS[id](); },
   state() {
     return {
+      build: BUILD,
       screen,
       score,
       best: save.best,
